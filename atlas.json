@@ -1,0 +1,3556 @@
+{
+  "meta": {
+    "domain": "test-time training",
+    "title": "测试时训练技术研究地图",
+    "subtitle": "从单样本自监督适应到快速权重与基础模型测试时学习",
+    "updated": "2026-08-10",
+    "audience": "机器学习、计算机视觉、序列建模与基础模型研究人员",
+    "scope_note": "纳入在评估或部署期间利用无真实测试标签或任务内反馈，更新参数、提示、统计量、记忆或可学习隐状态的代表工作；纯搜索、纯采样、无学习的测试时扩展仅作为边界反证。检索截止 2026-08-10，不声称穷尽所有任务特化长尾。",
+    "axis_label": "更新状态的持续范围",
+    "overview": "测试时训练不是单一算法，而是一组把学习推迟到测试输入、目标域数据流或当前任务内部的机制。经典路线用自监督、熵或统计量抵抗分布偏移；持续适应引入记忆、教师与恢复机制；提示和生成模型提供结构化反馈；新一代序列模型把可训练权重直接当作隐状态，基础模型则利用近邻、演示、自监督或可验证奖励在任务内更新。收益始终与批量依赖、伪标签偏差、遗忘、计算延迟和安全放大风险成对出现。",
+    "coverage_level": "L2",
+    "language": "zh-CN",
+    "thesis": "决定测试时学习可靠性的不是是否更新本身，而是反馈信号是否与任务对齐、更新状态影响多长时间，以及系统是否能在无标签条件下监控失效。",
+    "recommendation": "先用冻结与无训练基线确认更新确有净收益，再按单样本、批次、持续流或任务内序列选择最小更新范围，并同步报告延迟、选择协议、遗忘和风险监控。",
+    "map_center_label": "测试时学习"
+  },
+  "routes": [
+    {
+      "id": "auxiliary-objectives",
+      "label": "辅助自监督与结构目标",
+      "short": "辅助目标",
+      "description": "在测试输入上优化旋转、重建、掩码建模、一致性、似然或幂等性等无标签目标，再执行主任务预测。",
+      "question": "更新信号是否来自与主任务共享表示的自监督或结构约束？",
+      "color": "#1F6B7A",
+      "text_color": "#174E59",
+      "order": 0
+    },
+    {
+      "id": "prediction-feedback",
+      "label": "熵最小化与伪标签",
+      "short": "预测反馈",
+      "description": "把模型自身的置信度、边际预测或伪标签转成测试时损失，通常无需修改源训练。",
+      "question": "测试时监督是否主要由当前模型的预测分布生成？",
+      "color": "#A55C2D",
+      "text_color": "#71401F",
+      "order": 1
+    },
+    {
+      "id": "state-alignment",
+      "label": "统计、原型与特征状态",
+      "short": "状态对齐",
+      "description": "直接估计归一化统计、类别原型、特征矩或输出图结构，减少或避免全模型反向传播。",
+      "question": "主要创新是否在更新轻量状态或显式对齐特征分布？",
+      "color": "#5E713B",
+      "text_color": "#435129",
+      "order": 2
+    },
+    {
+      "id": "continual-stability",
+      "label": "持续适应与抗遗忘",
+      "short": "持续稳态",
+      "description": "面向非独立同分布数据流，通过教师、记忆、样本筛选、源权重恢复或稳健优化控制错误累积。",
+      "question": "工作是否以跨样本持续更新中的污染、崩塌或遗忘为核心问题？",
+      "color": "#76558A",
+      "text_color": "#523B60",
+      "order": 3
+    },
+    {
+      "id": "prompt-generative",
+      "label": "提示与生成式反馈",
+      "short": "提示生成",
+      "description": "更新提示或借助生成模型、跨模态教师与结构化观测，为单样本或任务提供可微反馈。",
+      "question": "反馈是否主要来自可学习提示、生成似然或跨模态结构？",
+      "color": "#A33F55",
+      "text_color": "#722D3C",
+      "order": 4
+    },
+    {
+      "id": "fast-weights",
+      "label": "快速权重与学习型记忆",
+      "short": "快速权重",
+      "description": "把一个可训练模型或权重矩阵作为序列隐状态，在前向处理 token 时用局部自监督目标更新。",
+      "question": "测试时优化是否已经成为序列层的状态转移规则？",
+      "color": "#2865A8",
+      "text_color": "#1F4D7E",
+      "order": 5
+    },
+    {
+      "id": "foundation-learning",
+      "label": "基础模型测试时学习",
+      "short": "基础模型学习",
+      "description": "面向基础模型的目标域数据流、当前查询或开放任务，以近邻语料、自监督损失、伪奖励、连续奖励或持久外部记忆改变后续行为。",
+      "question": "更新对象是否是基础模型权重、可学习提示或会跨步骤保留的外部记忆？",
+      "color": "#8A6723",
+      "text_color": "#654B1A",
+      "order": 6
+    },
+    {
+      "id": "evaluation-risk",
+      "label": "评测、监控与风险",
+      "short": "评测风险",
+      "description": "研究选择偏差、速度约束、无标签监控、冻结基线、安全攻击与跨场景失效。",
+      "question": "主要贡献是否是在检验何时不应适应或如何发现适应失败？",
+      "color": "#53606B",
+      "text_color": "#3D474F",
+      "order": 7
+    }
+  ],
+  "levels": [
+    {
+      "id": 0,
+      "label": "单样本复位",
+      "short": "单样本",
+      "description": "每个测试实例独立更新并复位；隔离污染但计算成本逐样本发生。",
+      "order": 0
+    },
+    {
+      "id": 1,
+      "label": "批次或域内阶段",
+      "short": "批次域内",
+      "description": "状态在一个批次、短窗口或目标域阶段内共享，边界后复位或重新初始化。",
+      "order": 1
+    },
+    {
+      "id": 2,
+      "label": "跨样本在线持续",
+      "short": "持续数据流",
+      "description": "更新沿部署数据流保留；可积累信息，也会积累伪标签偏差、遗忘与攻击影响。",
+      "order": 2
+    },
+    {
+      "id": 3,
+      "label": "序列或任务内部",
+      "short": "任务内部",
+      "description": "状态在一个长序列、上下文或待解任务内部学习，任务结束后通常丢弃或回到元学习初始化。",
+      "order": 3
+    }
+  ],
+  "papers": [
+    {
+      "id": "sun-ttt-2020",
+      "title": "Test-Time Training with Self-Supervision for Generalization under Distribution Shifts",
+      "title_local": "用自监督测试时训练应对分布偏移",
+      "short_title": "经典 TTT",
+      "year": 2020,
+      "venue": "ICML 2020, PMLR 119",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives",
+        "continual-stability"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "奠定狭义 TTT：先在单个无标签测试样本上做自监督更新，再完成主任务预测。",
+      "problem": "源域训练好的分类器遇到未知分布偏移时，如何不使用目标标签就针对当前输入调整表示？",
+      "mechanism": "源训练同时学习主任务和旋转预测辅助头；测试时只用当前样本的旋转自监督损失更新共享特征，再由主任务头预测。",
+      "mechanism_steps": [
+        "构造测试样本的旋转变换",
+        "用辅助损失更新共享编码器",
+        "以更新后的表示执行分类",
+        "按协议复位或在线保留状态"
+      ],
+      "evidence": [
+        "官方论文展示单样本测试时训练及在线扩展，并在多种合成与自然分布偏移上与不适应基线比较。"
+      ],
+      "limitations": [
+        "辅助任务与主任务不对齐时可能负迁移；每样本反向传播增加延迟。"
+      ],
+      "implications": [
+        "狭义 TTT 的定义性工作，也是后续重建、掩码建模和幂等目标的共同起点。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v119/sun20b.html",
+      "pdf_url": "https://proceedings.mlr.press/v119/sun20b/sun20b.pdf",
+      "authors": [
+        "Yu Sun",
+        "Xiaolong Wang",
+        "Zhuang Liu",
+        "John Miller",
+        "Alexei A. Efros",
+        "Moritz Hardt"
+      ],
+      "tags": [
+        "狭义TTT",
+        "旋转预测",
+        "分布偏移"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、作者、年份、摘要与 PDF。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "官方摘要",
+        "论文第 2 节算法设定",
+        "论文实验部分"
+      ]
+    },
+    {
+      "id": "ttt-plus-plus-2021",
+      "title": "TTT++: When Does Self-Supervised Test-Time Training Fail or Thrive?",
+      "title_local": "TTT++：自监督测试时训练何时失败或奏效",
+      "short_title": "TTT++",
+      "year": 2021,
+      "venue": "NeurIPS 2021",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives",
+        "state-alignment"
+      ],
+      "level": 1,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "系统揭示经典 TTT 的任务相关性与偏移严重度边界，并用对比学习和特征分布对齐增强稳定性。",
+      "problem": "为什么辅助自监督在某些偏移上改善主任务，却在严重偏移或目标不一致时失效？",
+      "mechanism": "以对比式自监督替代旋转预测，使用特征均值和协方差对齐，并用批次队列把统计估计与适应批量解耦。",
+      "mechanism_steps": [
+        "以对比目标训练共享表示",
+        "从测试流维护特征队列",
+        "匹配源与目标特征矩",
+        "更新模型后预测"
+      ],
+      "evidence": [
+        "正式论文直接比较偏移严重度、辅助任务相关性和不同训练组件，报告经典 TTT 既有成功也有退化。"
+      ],
+      "limitations": [
+        "需要源域特征统计和足够稳定的目标批次；并非真正单样本无状态方案。"
+      ],
+      "implications": [
+        "把研究问题从“能否适应”推进到“目标对齐与统计估计何时可信”。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper/2021/hash/b618c3210e934362ac261db280128c22-Abstract.html",
+      "tags": [
+        "对比学习",
+        "特征对齐",
+        "失败边界"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验题名、年份、摘要与论文入口。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文第 3 节方法",
+        "严重分布偏移失败分析",
+        "特征矩与队列消融"
+      ]
+    },
+    {
+      "id": "tailoring-2021",
+      "title": "Tailoring: Encoding Inductive Biases by Optimizing Unsupervised Objectives at Prediction Time",
+      "title_local": "预测时优化无监督目标以编码归纳偏置",
+      "short_title": "Tailoring",
+      "year": 2021,
+      "venue": "NeurIPS 2021",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "将每个输入上的无监督预测时优化抽象为可注入结构先验的通用机制，并以元学习改善初始化。",
+      "problem": "如何让难以写入监督损失的结构约束在预测时直接作用于单个实例？",
+      "mechanism": "为当前输入优化无监督约束，再从调整后的模型产生预测；元定制版本对内循环本身进行训练。",
+      "mechanism_steps": [
+        "定义输入特定无监督约束",
+        "在预测时执行内循环优化",
+        "输出满足约束的任务预测"
+      ],
+      "evidence": [
+        "正式论文在图结构、图像与物理约束任务上展示预测时定制框架的跨任务适用性。"
+      ],
+      "limitations": [
+        "效果依赖能否为目标任务设计正确约束，内循环成本随任务增加。"
+      ],
+      "implications": [
+        "说明 TTT 不只针对域偏移，也可作为在部署时施加归纳偏置的框架。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper/2021/hash/f45cc474bff52cb1b2268a2f94a2abcf-Abstract.html",
+      "tags": [
+        "归纳偏置",
+        "元学习",
+        "单样本优化"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验摘要和正式出版状态。"
+    },
+    {
+      "id": "mt3-2022",
+      "title": "MT3: Meta Test-Time Training for Self-Supervised Test-Time Adaption",
+      "title_local": "MT3：用于自监督测试时适应的元测试时训练",
+      "short_title": "MT3",
+      "year": 2022,
+      "venue": "AISTATS 2022, PMLR 151",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "通过元学习让模型初始化专门适合在一个无标签测试图像上快速自监督更新。",
+      "problem": "普通源训练并未优化“一两步测试时更新后”的主任务表现，怎样缩短这一错位？",
+      "mechanism": "训练阶段显式展开测试时自监督内循环，以更新后的模型主任务损失学习初始化。",
+      "mechanism_steps": [
+        "在训练样本上模拟无标签内循环",
+        "以适应后主任务损失更新初始化",
+        "测试时对单图执行同样内循环"
+      ],
+      "evidence": [
+        "PMLR 正式摘要报告该方法面向单个无标签图像，并在常见腐蚀与分布偏移任务上评估。"
+      ],
+      "limitations": [
+        "需要为特定更新规则做元训练，跨架构或更换辅助目标时未必直接复用。"
+      ],
+      "implications": [
+        "把 TTT 的源训练目标与部署更新轨迹直接对齐。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v151/bartler22a.html",
+      "tags": [
+        "元学习",
+        "单图适应",
+        "自监督"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、年份、页码与摘要。"
+    },
+    {
+      "id": "ttt-mae-2022",
+      "title": "Test-Time Training with Masked Autoencoders",
+      "title_local": "基于掩码自编码器的测试时训练",
+      "short_title": "TTT-MAE",
+      "year": 2022,
+      "venue": "NeurIPS 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "用掩码重建替代旋转预测，使单图 TTT 获得更强、任务无关性更高的自监督信号。",
+      "problem": "如何在只有一个测试图像时构造信息量足够且不依赖标签的适应目标？",
+      "mechanism": "对当前图像多次随机掩码，用 MAE 重建损失更新编码器，再使用更新后的编码器执行分类。",
+      "mechanism_steps": [
+        "随机掩码当前测试图像",
+        "优化像素重建损失",
+        "重复少量更新",
+        "执行主任务并复位"
+      ],
+      "evidence": [
+        "正式论文以偏差—方差视角分析单样本适应，并在自然与合成分布偏移上评估 MAE 目标。"
+      ],
+      "limitations": [
+        "重建损失与语义判别不总一致；多次遮罩和反向传播带来显著单样本成本。"
+      ],
+      "implications": [
+        "确立掩码建模为比手工旋转更通用的狭义 TTT 信号。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/bcdec1c2d60f94a93b6e36f937aa0530-Abstract-Conference.html",
+      "doi": "10.52202/068431-2130",
+      "tags": [
+        "掩码建模",
+        "重建",
+        "单样本"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验 DOI、摘要和出版状态。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文第 3 节方法",
+        "偏差—方差分析",
+        "计算、早停与主实验"
+      ]
+    },
+    {
+      "id": "tttflow-2023",
+      "title": "TTTFlow: Unsupervised Test-Time Training With Normalizing Flow",
+      "title_local": "TTTFlow：基于归一化流的无监督测试时训练",
+      "short_title": "TTTFlow",
+      "year": 2023,
+      "venue": "WACV 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives",
+        "state-alignment"
+      ],
+      "level": 1,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "用特征归一化流的对数似然作为通用无监督目标，减少为每个应用另造代理任务的需要。",
+      "problem": "经典 TTT 的辅助任务通常任务特化，能否用统一密度目标检测并纠正特征偏移？",
+      "mechanism": "源训练学习特征上的归一化流；测试时最大化目标特征似然并更新骨干。",
+      "mechanism_steps": [
+        "用源特征训练归一化流",
+        "计算测试特征对数似然",
+        "更新特征提取器",
+        "执行下游预测"
+      ],
+      "evidence": [
+        "CVF 正式页面报告其在分类、分割和深度任务上的测试时适应实验。"
+      ],
+      "limitations": [
+        "密度似然不必然对应任务正确性，且流模型增加训练与部署组件。"
+      ],
+      "implications": [
+        "展示似然型辅助目标跨任务复用的可能性。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/WACV2023/html/Osowiechi_TTTFlow_Unsupervised_Test-Time_Training_With_Normalizing_Flow_WACV_2023_paper.html",
+      "tags": [
+        "归一化流",
+        "似然",
+        "跨任务"
+      ],
+      "source_note": "CVF 正式开放论文页；核验题名、会议、摘要与 PDF。"
+    },
+    {
+      "id": "mri-ttt-2022",
+      "title": "Test-Time Training Can Close the Natural Distribution Shift Performance Gap in Deep Learning Based Compressed Sensing",
+      "title_local": "测试时训练可缩小深度压缩感知中的自然分布偏移差距",
+      "short_title": "MRI TTT",
+      "year": 2022,
+      "venue": "ICML 2022, PMLR 162",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "把测量一致性转为单实例自监督目标，说明 TTT 可用于 MRI 压缩感知而非只用于分类。",
+      "problem": "重建网络遇到扫描协议、解剖部位或采样分布变化时，如何利用当前测量自适应？",
+      "mechanism": "从当前欠采样测量构造自监督子采样任务，在测试实例上更新重建器后输出最终图像。",
+      "mechanism_steps": [
+        "拆分当前测量形成自监督对",
+        "更新重建网络",
+        "用完整可用测量重建"
+      ],
+      "evidence": [
+        "PMLR 正式论文在多种自然 MRI 分布偏移上比较测试时训练、直接迁移和其他基线。"
+      ],
+      "limitations": [
+        "依赖成像前向模型和测量冗余，结论不能直接外推到无物理观测约束任务。"
+      ],
+      "implications": [
+        "展示应用特有结构能提供比通用置信度更可靠的测试时监督。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v162/darestani22a.html",
+      "authors": [
+        "Mohammadreza Darestani",
+        "Reinhard Heckel"
+      ],
+      "tags": [
+        "MRI",
+        "压缩感知",
+        "测量一致性"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、作者、页码与摘要。"
+    },
+    {
+      "id": "it3-2025",
+      "title": "IT^3: Idempotent Test-Time Training",
+      "title_local": "IT³：幂等测试时训练",
+      "short_title": "IT³",
+      "year": 2025,
+      "venue": "ICML 2025, PMLR 267",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "以模型对自身输出的幂等性作为任务无关测试时目标，降低手工设计代理任务的依赖。",
+      "problem": "能否为不同视觉任务构造统一的测试时训练目标，而不为每种任务另设旋转或重建头？",
+      "mechanism": "要求模型对其预测结果再次处理时保持不变，在单实例上优化幂等误差后产生任务输出。",
+      "mechanism_steps": [
+        "计算当前模型输出",
+        "把输出映回可再次处理的表示",
+        "最小化前后预测不一致",
+        "输出适应后结果"
+      ],
+      "evidence": [
+        "PMLR 正式论文在自然图像、航空与遥感等多种视觉任务上评估幂等目标。"
+      ],
+      "limitations": [
+        "幂等性是结构先验而非正确性保证；错误但稳定的预测也可能满足目标。"
+      ],
+      "implications": [
+        "代表狭义 TTT 从任务特化代理目标转向通用结构约束。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v267/durasov25a.html",
+      "tags": [
+        "幂等性",
+        "通用目标",
+        "单实例"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、年份、页码与摘要。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "PMLR 正式摘要",
+        "正文幂等目标与算法",
+        "分类、空气动力学与航拍实验"
+      ]
+    },
+    {
+      "id": "tent-2021",
+      "title": "Tent: Fully Test-Time Adaptation by Entropy Minimization",
+      "title_local": "Tent：通过熵最小化实现完全测试时适应",
+      "short_title": "Tent",
+      "year": 2021,
+      "venue": "ICLR 2021",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback",
+        "state-alignment",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "无需改动源训练，只在测试批次上估计归一化统计并优化通道仿射参数以降低预测熵。",
+      "problem": "只有模型与无标签测试流、没有源数据时，怎样以极少参数在线适应？",
+      "mechanism": "测试时更新归一化统计，并对归一化层的缩放与偏置做熵最小化梯度更新。",
+      "mechanism_steps": [
+        "接收无标签测试批次",
+        "重估归一化统计",
+        "最小化预测熵更新仿射参数",
+        "在线输出并保留状态"
+      ],
+      "evidence": [
+        "正式论文在常见腐蚀、数字域迁移和语义分割上比较源模型与多种适应基线。"
+      ],
+      "limitations": [
+        "置信度并不等于正确性；小批量、类别不平衡或混合偏移时可向错误高置信解崩塌。"
+      ],
+      "implications": [
+        "成为广义 TTA 的最常用锚点，也清楚显示它不等于需要辅助源训练的狭义 TTT。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=uXl3bZLkr3c",
+      "code_url": "https://github.com/DequanWang/tent",
+      "authors": [
+        "Dequan Wang",
+        "Evan Shelhamer",
+        "Shaoteng Liu",
+        "Bruno Olshausen",
+        "Trevor Darrell"
+      ],
+      "tags": [
+        "熵最小化",
+        "归一化",
+        "源自由"
+      ],
+      "source_note": "OpenReview 正式 ICLR 记录与作者代码；核验正式 PDF 摘要和方法描述。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正式 PDF 摘要",
+        "论文第 3 节方法",
+        "归一化与腐蚀实验"
+      ]
+    },
+    {
+      "id": "self-learning-2022",
+      "title": "If Your Data Distribution Shifts, Use Self-Learning",
+      "title_local": "数据分布偏移时使用自学习",
+      "short_title": "Self-Learning",
+      "year": 2022,
+      "venue": "Transactions on Machine Learning Research",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback"
+      ],
+      "level": 1,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "系统比较伪标签式自学习在大规模分布偏移下的作用，连接域适应与完全测试时适应。",
+      "problem": "在无标签目标数据上，简单自学习何时能替代更复杂的域适应算法？",
+      "mechanism": "由源模型产生目标伪标签，再用置信度筛选和自训练更新模型。",
+      "mechanism_steps": [
+        "为目标样本生成伪标签",
+        "筛选高置信样本",
+        "用伪标签更新模型",
+        "迭代预测"
+      ],
+      "evidence": [
+        "TMLR 正式文章在多个规模和任务上对自学习与域适应基线作系统实验。"
+      ],
+      "limitations": [
+        "初始模型偏差会被伪标签放大，且通常假设可访问一批目标数据而非严格单样本。"
+      ],
+      "implications": [
+        "提醒研究者先检验强自学习基线，再评估复杂 TTA 组件。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=vqRzLv6POg",
+      "tags": [
+        "自学习",
+        "伪标签",
+        "域偏移"
+      ],
+      "source_note": "OpenReview/TMLR 正式接受记录；核验题名、接受状态和摘要。"
+    },
+    {
+      "id": "memo-2022",
+      "title": "MEMO: Test Time Robustness via Adaptation and Augmentation",
+      "title_local": "MEMO：通过适应与增强提升测试时稳健性",
+      "short_title": "MEMO",
+      "year": 2022,
+      "venue": "NeurIPS 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback",
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "只用一个测试输入的多种增强，最小化边际预测熵并更新全部参数。",
+      "problem": "如何摆脱 Tent 对测试批量和归一化层的依赖，实现真正单实例测试时适应？",
+      "mechanism": "对当前输入生成多种增强，平均预测分布，并最小化该边际分布的熵。",
+      "mechanism_steps": [
+        "增强同一测试输入",
+        "聚合各增强预测",
+        "最小化边际熵更新模型",
+        "预测后复位"
+      ],
+      "evidence": [
+        "正式论文在自然分布偏移与常见腐蚀上比较单样本适应，并检验不同预训练和增强。"
+      ],
+      "limitations": [
+        "依赖增强保持语义；多次前向与反向传播使单样本延迟较高。"
+      ],
+      "implications": [
+        "将熵适应从批次统计推进到实例级，同时突出增强设计的重要性。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/fc28053a08f59fccb48b11f2e31e81c7-Abstract-Conference.html",
+      "doi": "10.52202/068431-2799",
+      "tags": [
+        "单样本",
+        "增强",
+        "边际熵"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验 DOI、摘要与论文入口。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正文边际熵方法",
+        "增强与持续版实验",
+        "效率测量与消融"
+      ]
+    },
+    {
+      "id": "conjugate-pseudo-labels-2022",
+      "title": "Test Time Adaptation via Conjugate Pseudo-labels",
+      "title_local": "通过共轭伪标签进行测试时适应",
+      "short_title": "共轭伪标签",
+      "year": 2022,
+      "venue": "NeurIPS 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback"
+      ],
+      "level": 1,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "从源训练损失的凸共轭推导测试时伪标签目标，统一解释熵式方法为何可能有效。",
+      "problem": "测试时损失与源任务损失之间怎样建立原则性联系，而非凭经验选择熵？",
+      "mechanism": "为源监督损失构造共轭伪标签，使无标签目标优化保持与源训练几何一致。",
+      "mechanism_steps": [
+        "从源损失导出共轭形式",
+        "由当前预测生成软伪标签",
+        "在测试批次上优化共轭目标"
+      ],
+      "evidence": [
+        "正式论文给出理论联系，并在多种视觉分布偏移设置中实证比较。"
+      ],
+      "limitations": [
+        "理论依赖损失与模型设定，伪标签仍受初始错误和目标标签偏移影响。"
+      ],
+      "implications": [
+        "为预测反馈路线提供比“提高置信度”更精确的损失设计视角。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/28e9eff897f98372409b40ae1ed3ea4c-Abstract-Conference.html",
+      "doi": "10.52202/068431-0449",
+      "tags": [
+        "凸共轭",
+        "伪标签",
+        "理论"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验摘要、正式状态和 PDF。"
+    },
+    {
+      "id": "eata-2022",
+      "title": "Efficient Test-Time Model Adaptation without Forgetting",
+      "title_local": "无遗忘的高效测试时模型适应",
+      "short_title": "EATA",
+      "year": 2022,
+      "venue": "ICML 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "通过可靠且不冗余的样本选择减少熵更新，并用 Fisher 正则约束重要参数以抑制遗忘。",
+      "problem": "在线熵最小化如何同时降低计算、避免无信息更新并保存源域能力？",
+      "mechanism": "只对低熵且与历史不冗余的样本适应；以源模型 Fisher 信息约束关键权重偏移。",
+      "mechanism_steps": [
+        "筛选可靠测试样本",
+        "去除表示冗余样本",
+        "最小化熵并施加 Fisher 正则",
+        "持续更新"
+      ],
+      "evidence": [
+        "ICML 正式记录报告在图像分类腐蚀基准上同时评估准确率、更新样本比例与遗忘。"
+      ],
+      "limitations": [
+        "Fisher 估计通常需要源数据或源阶段准备；筛选阈值对场景敏感。"
+      ],
+      "implications": [
+        "把效率与遗忘从附属指标提升为测试时适应的核心设计目标。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v162/niu22a.html",
+      "code_url": "https://github.com/mr-eggplant/EATA",
+      "tags": [
+        "样本筛选",
+        "Fisher正则",
+        "抗遗忘"
+      ],
+      "source_note": "PMLR/ICML 正式论文页与作者代码；核验摘要和方法要点。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "样本选择与 Fisher 正则方法",
+        "反向次数与时间实验",
+        "持续序列遗忘实验"
+      ]
+    },
+    {
+      "id": "sar-2023",
+      "title": "Towards Stable Test-Time Adaptation in Dynamic Wild World",
+      "title_local": "面向动态开放环境的稳定测试时适应",
+      "short_title": "SAR",
+      "year": 2023,
+      "venue": "ICLR 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prediction-feedback",
+      "routes": [
+        "prediction-feedback",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "针对小批量、混合偏移和类别不平衡，以样本过滤和尖锐度感知熵最小化抑制模型崩塌。",
+      "problem": "Tent 类方法为何在真实动态流中不稳定，怎样避免高梯度噪声把模型推向单类解？",
+      "mechanism": "优先使用批量无关归一化，过滤大梯度或不可靠样本，再以尖锐度感知优化寻找平坦低熵解。",
+      "mechanism_steps": [
+        "识别不可靠高梯度样本",
+        "在批量无关归一化上计算熵",
+        "执行尖锐度感知更新",
+        "持续预测并监控"
+      ],
+      "evidence": [
+        "OpenReview 正式记录明确测试小批量、混合偏移和标签不平衡，并报告传统 TTA 的多种失败。"
+      ],
+      "limitations": [
+        "额外梯度计算增加成本；过滤规则无法保证面对新型污染或对抗输入仍安全。"
+      ],
+      "implications": [
+        "证明熵最小化必须与可靠性和优化几何共同设计。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=g2YraF75Tj",
+      "tags": [
+        "尖锐度感知",
+        "崩塌",
+        "动态流"
+      ],
+      "source_note": "OpenReview 正式 ICLR 记录；核验摘要、接受状态与问题设定。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正文失败诊断",
+        "尖锐度感知恢复方法",
+        "小批量、混合域与类别失衡实验"
+      ]
+    },
+    {
+      "id": "adabn-2016",
+      "title": "Revisiting Batch Normalization for Practical Domain Adaptation",
+      "title_local": "重新审视用于实用域适应的批归一化",
+      "short_title": "AdaBN",
+      "year": 2017,
+      "venue": "ICLR 2017 Workshop",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "state-alignment",
+      "routes": [
+        "state-alignment"
+      ],
+      "level": 1,
+      "tier": "background",
+      "evidence_level": "C",
+      "elevator": "早期证明只替换批归一化的目标域统计量就能形成无标签部署适应。",
+      "problem": "域偏移是否可由源域与目标域不同的特征均值和方差解释并低成本修正？",
+      "mechanism": "冻结网络权重，使用无标签目标批次重新估计各层批归一化均值和方差。",
+      "mechanism_steps": [
+        "收集目标域批次",
+        "估计目标归一化统计",
+        "替换源统计并前向预测"
+      ],
+      "evidence": [
+        "作者预印本在多种域适应任务上比较源统计与目标统计替换，成为后续预测时归一化工作的前驱。"
+      ],
+      "limitations": [
+        "依赖足够大且相对同质的目标批，发表层级与现代 TTA 基准覆盖均有限。"
+      ],
+      "implications": [
+        "把无需反向传播的统计状态更新纳入测试时学习谱系。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=Hk6dkJQFx",
+      "work_family_id": "adabn-1603-04779",
+      "version_note": "2016 年 arXiv:1603.04779 为前序预印本；地图冻结到 ICLR 2017 Workshop 记录。",
+      "tags": [
+        "批归一化",
+        "历史先驱",
+        "参数免费"
+      ],
+      "source_note": "OpenReview ICLR 2017 Workshop 记录；arXiv 预印本作为版本族补充。"
+    },
+    {
+      "id": "bn-covariate-shift-2020",
+      "title": "Improving Robustness against Common Corruptions by Covariate Shift Adaptation",
+      "title_local": "通过协变量偏移适应提高常见腐蚀稳健性",
+      "short_title": "预测时 BN",
+      "year": 2020,
+      "venue": "NeurIPS 2020",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "state-alignment",
+      "routes": [
+        "state-alignment",
+        "evaluation-risk"
+      ],
+      "level": 1,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "系统化用目标批统计修正常见腐蚀，并直接展示混合腐蚀与自然偏移上的边界。",
+      "problem": "不更新权重时，目标分布的低阶特征统计能在多大程度上恢复腐蚀鲁棒性？",
+      "mechanism": "以贝叶斯式插值结合源归一化统计和当前目标批统计，控制小样本估计噪声。",
+      "mechanism_steps": [
+        "估计目标批均值与方差",
+        "按先验样本量与源统计插值",
+        "使用新统计执行预测"
+      ],
+      "evidence": [
+        "正式论文跨多个模型和腐蚀条件评估，且报告混合腐蚀、ImageNet-A 与自然偏移时收益消失或很小。"
+      ],
+      "limitations": [
+        "只适合批内共享的协变量偏移；batch=1、类别相关或混合流会破坏统计估计。"
+      ],
+      "implications": [
+        "建立统计适应强基线，也提供“不应更新”的早期直接反证。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper/2020/hash/85690f81aadc1749175c187784afc9ee-Abstract.html",
+      "tags": [
+        "归一化统计",
+        "常见腐蚀",
+        "混合偏移"
+      ],
+      "source_note": "NeurIPS 正式论文页与全文；核验方法、主表及自然偏移限制。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "论文第 3 节",
+        "正文腐蚀与自然偏移实验",
+        "混合腐蚀实验"
+      ]
+    },
+    {
+      "id": "t3a-2021",
+      "title": "Test-Time Classifier Adjustment Module for Model-Agnostic Domain Generalization",
+      "title_local": "用于模型无关域泛化的测试时分类器调整模块",
+      "short_title": "T3A",
+      "year": 2021,
+      "venue": "NeurIPS 2021",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "state-alignment",
+      "routes": [
+        "state-alignment",
+        "prediction-feedback"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "不做反向传播，以高置信测试特征在线更新类别原型和线性分类器。",
+      "problem": "怎样为任意已训练模型增加轻量测试时调整，而不修改源训练或全部权重？",
+      "mechanism": "从源分类器权重初始化类别支持集，按预测熵筛选测试特征，并由类原型重建分类器。",
+      "mechanism_steps": [
+        "用源权重初始化类原型",
+        "收集并筛选测试特征",
+        "更新类别质心",
+        "用新分类器预测"
+      ],
+      "evidence": [
+        "正式论文在多种域泛化模型和数据集上比较即插即用分类器调整。"
+      ],
+      "limitations": [
+        "依赖伪类别和类条件聚类结构；持续错误会污染原型。"
+      ],
+      "implications": [
+        "展示外部原型状态可替代梯度更新，并降低部署成本。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/1415fe9fea0fa1e45dddcff5682239a0-Abstract.html",
+      "tags": [
+        "类别原型",
+        "无反向传播",
+        "域泛化"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验摘要和方法定位。"
+    },
+    {
+      "id": "adacontrast-2022",
+      "title": "Contrastive Test-Time Adaptation",
+      "title_local": "对比式测试时适应",
+      "short_title": "AdaContrast",
+      "year": 2022,
+      "venue": "CVPR 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "state-alignment",
+      "routes": [
+        "state-alignment",
+        "prediction-feedback",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "用在线队列、对比学习和邻域修正伪标签，在测试流中联合塑造特征空间。",
+      "problem": "只降低分类熵难以利用目标特征结构，如何让相邻测试样本互相提供监督？",
+      "mechanism": "维护目标特征队列，以近邻投票修正伪标签，同时优化对比损失与分类损失。",
+      "mechanism_steps": [
+        "将测试特征写入队列",
+        "按近邻修正伪标签",
+        "执行对比与分类联合更新",
+        "保留在线状态"
+      ],
+      "evidence": [
+        "CVF 正式论文在多种域迁移与腐蚀基准上比较在线对比适应。"
+      ],
+      "limitations": [
+        "队列会引入跨样本污染和顺序依赖；需要较多内存及双视图计算。"
+      ],
+      "implications": [
+        "连接伪标签、外部记忆和特征对齐三类机制。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2022/html/Chen_Contrastive_Test-Time_Adaptation_CVPR_2022_paper.html",
+      "tags": [
+        "对比学习",
+        "记忆队列",
+        "近邻伪标签"
+      ],
+      "source_note": "CVF 正式开放论文页；核验摘要、会议和 PDF。"
+    },
+    {
+      "id": "actmad-2023",
+      "title": "ActMAD: Activation Matching To Align Distributions for Test-Time-Training",
+      "title_local": "ActMAD：通过激活匹配对齐测试时训练分布",
+      "short_title": "ActMAD",
+      "year": 2023,
+      "venue": "CVPR 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "state-alignment",
+      "routes": [
+        "state-alignment"
+      ],
+      "level": 1,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "在多层网络激活上匹配源与测试分布矩，超越只更新批归一化统计的局部对齐。",
+      "problem": "单层或归一化层统计不足以描述深层特征偏移时，如何利用源激活摘要适应？",
+      "mechanism": "源阶段保存多层激活均值和方差；测试时最小化当前批与源摘要的多层差异。",
+      "mechanism_steps": [
+        "保存源激活统计",
+        "计算测试批多层统计",
+        "最小化激活匹配损失",
+        "执行任务预测"
+      ],
+      "evidence": [
+        "CVPR 正式论文在分类与回归设置中比较多层激活匹配和归一化基线。"
+      ],
+      "limitations": [
+        "需要保存源统计且假设源特征矩是合适锚点；标签偏移时对齐可能有害。"
+      ],
+      "implications": [
+        "把轻量统计更新扩展为网络级特征状态对齐。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2023/html/Mirza_ActMAD_Activation_Matching_To_Align_Distributions_for_Test-Time-Training_CVPR_2023_paper.html",
+      "tags": [
+        "激活匹配",
+        "特征矩",
+        "源统计"
+      ],
+      "source_note": "CVF 正式开放论文页；核验题名、摘要与会议状态。"
+    },
+    {
+      "id": "cotta-2022",
+      "title": "Continual Test-Time Domain Adaptation",
+      "title_local": "持续测试时域适应",
+      "short_title": "CoTTA",
+      "year": 2022,
+      "venue": "CVPR 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "continual-stability",
+      "routes": [
+        "continual-stability",
+        "prediction-feedback"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "以指数平均教师、增强伪标签和随机源权重恢复，定义持续变化域中的抗遗忘 TTA。",
+      "problem": "目标域不断变化且无复位时，如何避免伪标签错误累积和源知识丢失？",
+      "mechanism": "教师权重作指数平均；低置信样本用多增强聚合伪标签；学生更新后随机恢复部分源参数。",
+      "mechanism_steps": [
+        "教师生成增强平均伪标签",
+        "学生按一致性损失更新",
+        "指数平均教师",
+        "随机恢复部分源权重"
+      ],
+      "evidence": [
+        "正式论文在连续腐蚀与天气域循环中同时比较适应收益和长期遗忘。"
+      ],
+      "limitations": [
+        "教师、增强和全参数更新代价高；独立 TTAB 证明协议变化可翻转其相对排名。"
+      ],
+      "implications": [
+        "形成持续 TTA 的标准组件组合，并推动后续对流顺序与恢复策略的研究。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2022/html/Wang_Continual_Test-Time_Domain_Adaptation_CVPR_2022_paper.html",
+      "code_url": "https://github.com/qinenergy/cotta",
+      "tags": [
+        "教师学生",
+        "随机恢复",
+        "持续域"
+      ],
+      "source_note": "CVF 正式论文页与作者代码；全文核验机制及持续实验。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文第 3 节",
+        "持续腐蚀主表",
+        "遗忘消融"
+      ]
+    },
+    {
+      "id": "note-2022",
+      "title": "NOTE: Robust Continual Test-time Adaptation Against Temporal Correlation",
+      "title_local": "NOTE：对时间相关稳健的持续测试时适应",
+      "short_title": "NOTE",
+      "year": 2022,
+      "venue": "NeurIPS 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "continual-stability",
+      "routes": [
+        "continual-stability",
+        "state-alignment"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "直接针对真实数据流的时间相关性，以实例感知归一化和预测类平衡记忆恢复批次多样性。",
+      "problem": "连续相似样本破坏独立同分布假设时，为何现有 TTA 会严重退化，怎样缓解？",
+      "mechanism": "实例感知批归一化减少批内偏置，并用按预测类别平衡的蓄水池重组适应批次。",
+      "mechanism_steps": [
+        "接收时间相关样本",
+        "写入预测类平衡记忆",
+        "从记忆构造多样批次",
+        "用实例感知归一化更新"
+      ],
+      "evidence": [
+        "正式论文同时测试合成类相关流和真实时间序列，并展示多个既有 TTA 在时间相关下失效。"
+      ],
+      "limitations": [
+        "预测类别错误会影响记忆平衡；有限容量记忆仍可能错失罕见状态。"
+      ],
+      "implications": [
+        "把数据到达顺序确立为与损失函数同等重要的评测变量。"
+      ],
+      "paper_url": "https://papers.nips.cc/paper_files/paper/2022/hash/ae6c7dbd9429b3a75c41b5fb47e57c9e-Abstract-Conference.html",
+      "code_url": "https://github.com/TaesikGong/NOTE",
+      "doi": "10.52202/068431-1976",
+      "tags": [
+        "时间相关",
+        "平衡记忆",
+        "实例归一化"
+      ],
+      "source_note": "NeurIPS 正式论文页与作者代码；核验摘要和全文实验。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文问题设定",
+        "实例感知归一化与记忆方法",
+        "真实时间流实验"
+      ]
+    },
+    {
+      "id": "rotta-2023",
+      "title": "Robust Test-Time Adaptation in Dynamic Scenarios",
+      "title_local": "动态场景中的稳健测试时适应",
+      "short_title": "RoTTA",
+      "year": 2023,
+      "venue": "CVPR 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "continual-stability",
+      "routes": [
+        "continual-stability",
+        "state-alignment"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "用稳健归一化、类别平衡且重视新鲜度的记忆与教师学生更新，联合处理域和类别动态。",
+      "problem": "测试流同时发生域变化和类别相关时，如何降低统计污染与陈旧伪标签的影响？",
+      "mechanism": "混合源与实例统计形成稳健归一化；按类别和时间管理记忆；教师用时间权重监督学生。",
+      "mechanism_steps": [
+        "稳健估计当前实例统计",
+        "按类别与时间写入记忆",
+        "构造平衡适应批次",
+        "更新教师学生模型"
+      ],
+      "evidence": [
+        "CVF 正式论文在连续域和类别相关组合场景上与多个持续 TTA 基线比较。"
+      ],
+      "limitations": [
+        "需要维护记忆与教师；场景仍以模拟转移为主，开放类和多用户污染覆盖有限。"
+      ],
+      "implications": [
+        "把域动态、类别动态和样本时效统一进持续适应设计。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2023/html/Yuan_Robust_Test-Time_Adaptation_in_Dynamic_Scenarios_CVPR_2023_paper.html",
+      "code_url": "https://github.com/BIT-DA/RoTTA",
+      "tags": [
+        "稳健归一化",
+        "时间记忆",
+        "类别动态"
+      ],
+      "source_note": "CVF 正式论文页与作者代码；核验摘要和方法。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "稳健批归一化、记忆与教师方法",
+        "域与类别动态协议",
+        "主实验与组件消融"
+      ]
+    },
+    {
+      "id": "sotta-2023",
+      "title": "SoTTA: Robust Test-Time Adaptation on Noisy Data Streams",
+      "title_local": "SoTTA：噪声数据流上的稳健测试时适应",
+      "short_title": "SoTTA",
+      "year": 2023,
+      "venue": "NeurIPS 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "continual-stability",
+      "routes": [
+        "continual-stability",
+        "prediction-feedback",
+        "evaluation-risk"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "把无关、域外或噪声输入混入流中，显示良性数据流假设的脆弱性并提出筛选记忆。",
+      "problem": "测试流包含不属于目标任务的输入时，怎样阻止它们污染持续适应状态？",
+      "mechanism": "用高置信类别平衡内存筛选样本，再以熵与尖锐度联合目标更新。",
+      "mechanism_steps": [
+        "按置信度拒绝可疑输入",
+        "维护类别平衡记忆",
+        "在记忆批次上执行稳健更新",
+        "继续处理数据流"
+      ],
+      "evidence": [
+        "正式论文直接比较良性流和多类构造噪声流，显示 Tent、CoTTA、EATA 可大幅退化。"
+      ],
+      "limitations": [
+        "噪声类型和阈值仍由实验设计限定，不能代表所有开放世界或恶意攻击。"
+      ],
+      "implications": [
+        "要求部署评测加入无关输入、拒绝策略和污染恢复，而不只测试同任务腐蚀。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/2da53cd1abdae59150e35f4693834f32-Abstract-Conference.html",
+      "code_url": "https://github.com/taeckyung/SoTTA",
+      "doi": "10.52202/075280-0620",
+      "tags": [
+        "噪声流",
+        "开放世界",
+        "样本筛选"
+      ],
+      "source_note": "NeurIPS 正式论文页与作者代码；核验摘要和全文噪声实验。"
+    },
+    {
+      "id": "lott-pc-2026",
+      "title": "Low-Rank Test-Time Training for Pre-Trained Point Cloud Models",
+      "title_local": "面向预训练点云模型的低秩测试时训练",
+      "short_title": "LoTT-PC",
+      "year": 2026,
+      "venue": "CVPR 2026",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "auxiliary-objectives",
+      "routes": [
+        "auxiliary-objectives",
+        "prompt-generative"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "在点云预训练模型中只更新低秩模块，并以掩码前后特征一致性降低 TTT 成本。",
+      "problem": "重建式点云 TTT 的全参数更新和解码器开销怎样降到可部署水平？",
+      "mechanism": "冻结 PointMAE 主干，在注意力与前馈层注入低秩模块；测试时以完整和掩码点云的排列不变特征对齐只更新低秩参数。",
+      "mechanism_steps": [
+        "为主干注入低秩适配器",
+        "构造完整与掩码点云视图",
+        "最小化特征一致性",
+        "用冻结分类器预测并复位"
+      ],
+      "evidence": [
+        "CVF 正式论文在多种点云腐蚀上评估参数高效单样本适应，并报告与既有点云 TTT 的对比。"
+      ],
+      "limitations": [
+        "依赖 PointMAE 类预训练和点云掩码不变性，尚缺跨三维任务与真实传感器流验证。"
+      ],
+      "implications": [
+        "说明低秩更新不只适用于部署前微调，也能成为测试实例内的可学习状态。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2026/html/Ye_Low-Rank_Test-Time_Training_for_Pre-Trained_Point_Cloud_Models_CVPR_2026_paper.html",
+      "tags": [
+        "点云",
+        "低秩适配",
+        "掩码一致性"
+      ],
+      "source_note": "CVF 正式开放论文页；核验题名、会议、年份、摘要和方法。"
+    },
+    {
+      "id": "tpt-2022",
+      "title": "Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models",
+      "title_local": "视觉语言模型零样本泛化的测试时提示调优",
+      "short_title": "TPT",
+      "year": 2022,
+      "venue": "NeurIPS 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prompt-generative",
+      "routes": [
+        "prompt-generative",
+        "prediction-feedback"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "冻结视觉语言模型，只在单个测试图像的增强视图上用熵最小化更新文本提示。",
+      "problem": "预训练视觉语言模型面对未知数据集时，如何不访问训练数据就修正手工提示的域错配？",
+      "mechanism": "对一个图像生成多视图，选择低熵视图聚合预测，并反向更新少量连续提示 token。",
+      "mechanism_steps": [
+        "生成测试图像增强视图",
+        "筛选低熵视图",
+        "聚合预测并更新连续提示",
+        "用调优提示分类后复位"
+      ],
+      "evidence": [
+        "正式论文在自然分布偏移和跨数据集零样本分类上比较固定提示、训练期提示学习与单图 TPT。"
+      ],
+      "limitations": [
+        "依赖增强和熵的可靠性；每图更新增加延迟且可能损害概率校准。"
+      ],
+      "implications": [
+        "把测试时可更新状态从网络权重收缩到提示，开启基础视觉语言模型的实例适应路线。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/5bf2b802e24106064dc547ae9283bb0c-Abstract-Conference.html",
+      "doi": "10.52202/068431-1038",
+      "tags": [
+        "视觉语言模型",
+        "提示调优",
+        "零样本"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验 DOI、摘要与方法。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正文第 3.2 节与式 4—6",
+        "第 4 节自然偏移与跨数据集实验",
+        "增强和置信筛选消融"
+      ]
+    },
+    {
+      "id": "diffusion-tta-2023",
+      "title": "Diffusion-TTA: Test-time Adaptation of Discriminative Models via Generative Feedback",
+      "title_local": "Diffusion-TTA：通过生成式反馈适应判别模型",
+      "short_title": "Diffusion-TTA",
+      "year": 2023,
+      "venue": "NeurIPS 2023",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prompt-generative",
+      "routes": [
+        "prompt-generative",
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "把条件扩散模型当成测试输入的生成式评分器，以去噪反馈更新分类、分割或深度模型。",
+      "problem": "判别模型自身置信度不可靠时，能否利用生成模型学习到的图像条件关系提供更丰富反馈？",
+      "mechanism": "判别模型输出作为扩散模型条件；当前图像的去噪损失反向穿过条件接口，更新判别模型。",
+      "mechanism_steps": [
+        "判别模型生成任务条件",
+        "扩散模型对当前图像加噪并去噪",
+        "将去噪误差反传到判别模型",
+        "输出适应后任务预测"
+      ],
+      "evidence": [
+        "正式论文及作者项目覆盖图像分类、语义分割和单目深度，比较生成反馈与熵式适应。"
+      ],
+      "limitations": [
+        "扩散前后向计算昂贵，生成模型训练分布错配时反馈也可能误导。"
+      ],
+      "implications": [
+        "展示外部生成模型可作为跨任务测试时监督，但必须把算力和生成偏差纳入评测。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/38e511a690709603d4cc3a1c52b4a9fd-Abstract-Conference.html",
+      "project_url": "https://diffusion-tta.github.io/",
+      "doi": "10.52202/075280-0770",
+      "tags": [
+        "扩散模型",
+        "生成式反馈",
+        "跨任务"
+      ],
+      "source_note": "NeurIPS 正式论文页为主入口，作者项目为补充；核验全文、任务覆盖和机制。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "NeurIPS 正式摘要",
+        "正文生成反馈方法",
+        "分类、分割、深度与在线实验"
+      ]
+    },
+    {
+      "id": "foa-2024",
+      "title": "Test-Time Model Adaptation with Only Forward Passes",
+      "title_local": "仅用前向传播的测试时模型适应",
+      "short_title": "FOA",
+      "year": 2024,
+      "venue": "ICML 2024, PMLR 235",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prompt-generative",
+      "routes": [
+        "prompt-generative",
+        "state-alignment",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "以无梯度进化搜索更新输入提示，并结合激活分布对齐，实现低显存在线适应。",
+      "problem": "边缘设备无法保存反向图或使用低精度模型时，怎样仍进行测试时参数搜索？",
+      "mechanism": "为输入加入可学习提示，用 CMA-ES 仅通过前向损失评估搜索提示；激活移动项保持与源特征统计接近。",
+      "mechanism_steps": [
+        "采样一组输入提示候选",
+        "仅前向评估熵与激活对齐",
+        "由进化策略更新提示分布",
+        "保留最优提示处理后续流"
+      ],
+      "evidence": [
+        "PMLR 正式论文在量化与边缘设定中比较显存、速度和准确率，并与反向传播 TTA 基线对照。"
+      ],
+      "limitations": [
+        "无梯度不等于无计算；群体候选需要多次前向，搜索超参数和源激活摘要仍有场景依赖。"
+      ],
+      "implications": [
+        "把“可部署 TTA”从梯度步数扩展到显存、精度格式和搜索吞吐。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v235/niu24a.html",
+      "tags": [
+        "无反向传播",
+        "进化策略",
+        "输入提示"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、年份、摘要和部署动机。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "PMLR 正式摘要",
+        "前向优化与激活移动方法",
+        "8 位量化、显存和准确率实验"
+      ]
+    },
+    {
+      "id": "o-tpt-2025",
+      "title": "O-TPT: Orthogonality Constraints for Calibrating Test-time Prompt Tuning in Vision-Language Models",
+      "title_local": "O-TPT：用正交约束校准视觉语言模型的测试时提示调优",
+      "short_title": "O-TPT",
+      "year": 2025,
+      "venue": "CVPR 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prompt-generative",
+      "routes": [
+        "prompt-generative",
+        "evaluation-risk"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "针对测试时提示调优的过置信，以类别文本特征正交约束改善判别边界和校准。",
+      "problem": "TPT 提高平均准确率时为何仍可能概率失准，怎样在无标签单图更新中约束类别塌缩？",
+      "mechanism": "在熵式提示更新之外，约束不同类别提示产生的文本嵌入保持正交或低相关。",
+      "mechanism_steps": [
+        "构造单图增强预测",
+        "计算熵式提示损失",
+        "加入类别文本正交约束",
+        "更新提示并评估校准"
+      ],
+      "evidence": [
+        "CVF 正式论文在跨数据集和分布偏移设置中同时报告分类与校准指标。"
+      ],
+      "limitations": [
+        "正交先验未必符合语义相近类别；仍保留逐样本多增强和反向传播成本。"
+      ],
+      "implications": [
+        "提醒提示路线不能把低熵或高准确率等同于可信概率。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Sharifdeen_O-TPT_Orthogonality_Constraints_for_Calibrating_Test-time_Prompt_Tuning_in_Vision-Language_CVPR_2025_paper.html",
+      "tags": [
+        "校准",
+        "正交约束",
+        "视觉语言模型"
+      ],
+      "source_note": "CVF 正式开放论文页；核验题名、会议、摘要和校准主张。"
+    },
+    {
+      "id": "ttt-kd-2025",
+      "title": "TTT-KD: Test-Time Training for 3D Semantic Segmentation through Knowledge Distillation from Foundation Models",
+      "title_local": "TTT-KD：通过基础模型知识蒸馏进行三维语义分割测试时训练",
+      "short_title": "TTT-KD",
+      "year": 2025,
+      "venue": "3DV 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "prompt-generative",
+      "routes": [
+        "prompt-generative",
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "以冻结二维基础模型的跨模态特征为教师，在每个三维场景上更新点云骨干。",
+      "problem": "三维分割遇到场景偏移时，如何从同步图像中获得无需三维标签的语义监督？",
+      "mechanism": "把点云投影与配准到图像视图，抽取冻结视觉基础模型特征，并以蒸馏损失适应三维编码器。",
+      "mechanism_steps": [
+        "配准二维图像与三维点",
+        "抽取冻结基础模型特征",
+        "蒸馏到三维骨干",
+        "对当前场景分割并复位"
+      ],
+      "evidence": [
+        "作者正式项目页展示 3DV 论文、成对二维—三维设置和多场景三维语义分割结果。"
+      ],
+      "limitations": [
+        "要求可靠的二维—三维配准和同步观测，教师模型偏差会被传递。"
+      ],
+      "implications": [
+        "跨模态基础模型可以成为部署时教师，但信息条件比纯单模态无标签 TTT 更强。"
+      ],
+      "paper_url": "https://doi.org/10.1109/3DV66043.2025.00120",
+      "project_url": "https://phermosilla.github.io/tttkd/",
+      "doi": "10.1109/3DV66043.2025.00120",
+      "work_family_id": "ttt-kd-2403-11691",
+      "version_note": "arXiv:2403.11691 为 2024 年预印本；地图使用 3DV 2025 正式出版版本。",
+      "tags": [
+        "三维分割",
+        "知识蒸馏",
+        "基础模型教师"
+      ],
+      "source_note": "IEEE DOI 为正式主入口，作者 3DV 项目页为补充；核验题名、任务与版本族。"
+    },
+    {
+      "id": "fast-weight-memory-1992",
+      "title": "Learning to Control Fast-Weight Memories: An Alternative to Dynamic Recurrent Networks",
+      "title_local": "学习控制快速权重记忆",
+      "short_title": "快速权重前驱",
+      "year": 1992,
+      "venue": "Neural Computation 4(1)",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "background",
+      "evidence_level": "C",
+      "elevator": "提出由慢控制网络生成快速变化权重，把权重本身作为临时变量绑定和上下文记忆。",
+      "problem": "循环网络能否不把所有短期信息压进固定激活，而用迅速可写的连接权重存储？",
+      "mechanism": "慢网络根据输入控制另一组快速权重的写入和读取，使其承担短期关联记忆。",
+      "mechanism_steps": [
+        "慢网络读取当前输入",
+        "生成快速权重变化",
+        "用快速网络存取临时关联"
+      ],
+      "evidence": [
+        "正式期刊论文提供“权重即短期状态”的早期机制，是现代 fast-weight TTT 的概念前驱。"
+      ],
+      "limitations": [
+        "更新规则与现代自监督梯度式 TTT 层不同，不能据此声称已经实现当前长上下文方法。"
+      ],
+      "implications": [
+        "说明序列内测试时训练有独立于 2020 年视觉 TTT 的历史谱系。"
+      ],
+      "paper_url": "https://doi.org/10.1162/NECO.1992.4.1.131",
+      "doi": "10.1162/NECO.1992.4.1.131",
+      "authors": [
+        "Jürgen Schmidhuber"
+      ],
+      "tags": [
+        "快速权重",
+        "关联记忆",
+        "历史前驱"
+      ],
+      "source_note": "DOI 正式期刊入口；核验题名、作者、卷期和年份。"
+    },
+    {
+      "id": "ttt-layers-2025",
+      "title": "Learning to (Learn at Test Time): RNNs with Expressive Hidden States",
+      "title_local": "学习在测试时学习：具有表达性隐状态的循环网络",
+      "short_title": "TTT Layers",
+      "year": 2025,
+      "venue": "ICML 2025, PMLR 267",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "把线性模型或 MLP 直接作为循环隐状态，每个 token 用自监督梯度更新该内部模型。",
+      "problem": "怎样兼有循环模型的线性上下文复杂度和注意力式大容量关联记忆？",
+      "mechanism": "token 生成 key、value、query；以重建 value 的内损失更新 TTT-Linear 或 TTT-MLP 权重，再用更新后状态回答 query。",
+      "mechanism_steps": [
+        "投影 token 为键值查询",
+        "用键和值构造自监督内损失",
+        "梯度更新快速权重",
+        "用更新后模型读取当前查询"
+      ],
+      "evidence": [
+        "PMLR 正式摘要报告 125M 至 1.3B 参数实验，以及 TTT-Linear/MLP 随更长上下文继续降低困惑度。"
+      ],
+      "limitations": [
+        "TTT-MLP 仍受内存输入输出限制；线性渐近复杂度不保证低墙钟延迟，且状态通常在序列边界清空。"
+      ],
+      "implications": [
+        "建立“测试时训练作为序列层状态转移”的正式主线，必须与分布偏移 TTA 分开解释。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v267/sun25h.html",
+      "code_url": "https://github.com/test-time-training/ttt-lm-pytorch",
+      "work_family_id": "ttt-layers-2407-04620",
+      "version_note": "arXiv:2407.04620 为前序版本；地图使用 ICML 2025 PMLR 正式版本。",
+      "authors": [
+        "Yu Sun",
+        "Xinhao Li",
+        "Karan Dalal",
+        "Jiarui Xu",
+        "Arjun Vikram",
+        "Genghan Zhang",
+        "Yann Dubois",
+        "Xinlei Chen",
+        "Xiaolong Wang",
+        "Sanmi Koyejo",
+        "Tatsunori Hashimoto",
+        "Carlos Guestrin"
+      ],
+      "tags": [
+        "序列模型",
+        "可学习隐状态",
+        "长上下文"
+      ],
+      "source_note": "PMLR 正式会议页；核验作者、年份、页码、摘要、PDF 和代码入口。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "PMLR 摘要",
+        "论文 TTT-Linear/MLP 方法",
+        "长上下文与效率实验"
+      ]
+    },
+    {
+      "id": "titans-2025",
+      "title": "Titans: Learning to Memorize at Test Time",
+      "title_local": "Titans：学习在测试时记忆",
+      "short_title": "Titans",
+      "year": 2025,
+      "venue": "NeurIPS 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "用深神经长期记忆按梯度惊讶度写入，并以动量和遗忘门控制跨长上下文保留。",
+      "problem": "局部注意力无法访问远历史、固定循环状态容量有限时，怎样建立可训练的大容量长期记忆？",
+      "mechanism": "当前输入引起的内损失梯度衡量惊讶度；动量累积写入信号，数据依赖遗忘门清理记忆，并与局部注意力组合。",
+      "mechanism_steps": [
+        "局部注意力提取当前上下文",
+        "计算记忆惊讶度梯度",
+        "经动量和遗忘门更新神经记忆",
+        "从短期与长期状态联合读取"
+      ],
+      "evidence": [
+        "NeurIPS 正式论文覆盖语言、常识、基因组与时间序列，并测试超长上下文检索。"
+      ],
+      "limitations": [
+        "needle 检索不等于获得可迁移技能；有限状态的精确召回、隐私记忆化和真实吞吐仍需独立审计。"
+      ],
+      "implications": [
+        "把 TTT 层从局部重建器扩展为带遗忘控制的深神经长期记忆。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/a4ca07aa108036f80cbb5b82285fd4b1-Abstract-Conference.html",
+      "doi": "10.52202/085713-3786",
+      "work_family_id": "titans-2501-00663",
+      "version_note": "arXiv:2501.00663 为前序版本；地图使用 NeurIPS 2025 正式版本。",
+      "authors": [
+        "Ali Behrouz",
+        "Peilin Zhong",
+        "Vahab Mirrokni"
+      ],
+      "tags": [
+        "神经记忆",
+        "惊讶度",
+        "遗忘门"
+      ],
+      "source_note": "NeurIPS 正式论文页与全文；核验作者、会议状态、摘要和机制。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "官方摘要",
+        "论文神经记忆方法",
+        "长上下文实验"
+      ]
+    },
+    {
+      "id": "lact-2026",
+      "title": "Test-Time Training Done Right",
+      "title_local": "高效实现测试时训练",
+      "short_title": "LaCT",
+      "year": 2026,
+      "venue": "ICLR 2026",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "把频繁小块更新改为大块测试时训练，以局部注意力维持块内结构并显著提高硬件利用率。",
+      "problem": "理论线性的 TTT 层为何在 GPU 上利用率很低，怎样把内循环变成高吞吐训练原语？",
+      "mechanism": "2K 至超长大块共享一次非线性快速权重更新，局部滑窗注意力负责块内因果结构，并采用适合大矩阵的优化器。",
+      "mechanism_steps": [
+        "局部注意力处理块内 token",
+        "聚合大块自监督训练信号",
+        "并行更新大容量快速权重",
+        "跨块读取长期状态"
+      ],
+      "evidence": [
+        "ICLR 正式论文覆盖语言、图像集合和视频生成，并报告旧式小块 TTT 与大块实现的硬件利用率差异。"
+      ],
+      "limitations": [
+        "更大块牺牲细粒度即时更新，快速状态可占模型参数的较大比例；工程效率不自动等于更好语义记忆。"
+      ],
+      "implications": [
+        "证明快速权重研究必须同时报告理论复杂度与实际 GPU 利用率。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=Tb9qAxT3xv",
+      "project_url": "https://tianyuanzhang.com/projects/ttt-done-right/",
+      "work_family_id": "lact-2505-23884",
+      "version_note": "早期 NeurIPS 投稿记录不是最终入口；地图冻结到 ICLR 2026 正式版本。",
+      "tags": [
+        "大块更新",
+        "硬件效率",
+        "长上下文"
+      ],
+      "source_note": "OpenReview ICLR 2026 正式记录与作者项目；旧 NeurIPS 投稿不另算正式版本。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正式 PDF 摘要",
+        "大块方法节",
+        "硬件利用率与多模态实验"
+      ]
+    },
+    {
+      "id": "atlas-memory-2026",
+      "title": "ATLAS: Learning to Optimally Memorize the Context at Test Time",
+      "title_local": "ATLAS：学习在测试时最优记忆上下文",
+      "short_title": "ATLAS Memory",
+      "year": 2026,
+      "venue": "ICML 2026",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "以窗口历史共同定义记忆目标，并在作者给定的窗口目标与优化近似下，用高阶特征和近似二阶更新提高快速记忆容量。",
+      "problem": "只根据当前 token 更新记忆忽略局部历史时，如何得到更接近窗口最优的测试时写入？",
+      "mechanism": "Omega 规则联合当前与窗口内历史 token 优化记忆，高阶特征映射增加容量，Muon 风格更新支持并行。",
+      "mechanism_steps": [
+        "汇集当前与历史窗口",
+        "构造联合记忆损失",
+        "执行并行近似二阶更新",
+        "从更新记忆读取上下文"
+      ],
+      "evidence": [
+        "ICML 正式记录及论文在长上下文推理和检索基准上与 Titans 等快速记忆模型比较。"
+      ],
+      "limitations": [
+        "作者结果尚缺同算力独立复现；全局上下文结束后状态通常清空，更准确的称呼是记忆而非持续技能学习。"
+      ],
+      "implications": [
+        "把单 token 梯度写入扩展为窗口级局部最优记忆。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=HV1R5bMSpa",
+      "work_family_id": "atlas-memory-2505-23735",
+      "version_note": "早期 ICLR 投稿记录不是最终入口；地图冻结到 ICML 2026 正式版本。",
+      "tags": [
+        "窗口优化",
+        "高阶记忆",
+        "近似二阶"
+      ],
+      "source_note": "ICML 2026 OpenReview 正式记录；早期 ICLR 条目作为版本族而非正式主入口。"
+    },
+    {
+      "id": "ttt-e2e-2025",
+      "title": "End-to-End Test-Time Training for Long Context",
+      "title_local": "面向长上下文的端到端测试时训练",
+      "short_title": "TTT-E2E",
+      "year": 2025,
+      "venue": "arXiv:2512.23675",
+      "status": "preprint",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights",
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "C",
+      "elevator": "不引入专用 TTT 层，让标准滑窗 Transformer 在读取上下文时继续做下一词元训练。",
+      "problem": "现有语言模型能否通过元学习初始化和局部参数更新直接把长上下文压进权重？",
+      "mechanism": "外循环学习适合继续训练的初始化；推理时只更新后部 MLP，同时保留静态支路保护预训练知识。",
+      "mechanism_steps": [
+        "滑窗读取长上下文",
+        "用下一词元损失更新后部 MLP",
+        "静态支路保留预训练知识",
+        "用适应状态回答后续查询"
+      ],
+      "evidence": [
+        "作者预印本报告 3B 模型和长上下文实验，并比较全注意力速度与随上下文增长的任务表现。"
+      ],
+      "limitations": [
+        "训练与梯度准备成本高，更新层数存在容量—遗忘折中，尚未同行评议。"
+      ],
+      "implications": [
+        "把专用序列层与基础模型临时微调两条路线连接起来。"
+      ],
+      "paper_url": "https://arxiv.org/abs/2512.23675",
+      "project_url": "https://test-time-training.github.io/e2e.pdf",
+      "tags": [
+        "下一词元训练",
+        "标准Transformer",
+        "长上下文"
+      ],
+      "source_note": "arXiv 与作者项目；截至截止日未确认正式同行评议，按预印本标记。"
+    },
+    {
+      "id": "in-place-ttt-2026",
+      "title": "In-Place Test-Time Training",
+      "title_local": "原位测试时训练",
+      "short_title": "In-Place TTT",
+      "year": 2026,
+      "venue": "ICLR 2026 Oral",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights",
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "直接把现有 Transformer MLP 投影矩阵当作快速权重，用下一词元对齐目标块式更新。",
+      "problem": "怎样避免为 TTT 从头设计模型，并让已有大语言模型获得长上下文快速状态？",
+      "mechanism": "局部因果卷积产生下一词元对齐目标，前缀和实现块式更新，序列边界显式复位以防上下文泄漏。",
+      "mechanism_steps": [
+        "选取现有 MLP 投影为快速权重",
+        "生成因果下一词元目标",
+        "用块式前缀和原位更新",
+        "边界复位后处理新序列"
+      ],
+      "evidence": [
+        "ICLR 正式口头报告论文在现有检查点兼容、语言建模和长上下文任务上与专用 TTT 架构比较。"
+      ],
+      "limitations": [
+        "仍需持续训练使原检查点适配更新规则；复位解决泄漏但也放弃跨序列知识积累。"
+      ],
+      "implications": [
+        "代表快速权重从新架构走向现有基础模型兼容。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=dTWfCLSoyl",
+      "code_url": "https://github.com/ByteDance-Seed/In-Place-TTT",
+      "tags": [
+        "现有检查点",
+        "MLP快速权重",
+        "序列复位"
+      ],
+      "source_note": "OpenReview ICLR 2026 正式口头报告记录与作者代码；核验 PDF 和版本状态。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正式 PDF 摘要",
+        "原位更新方法",
+        "长上下文实验与序列复位说明"
+      ]
+    },
+    {
+      "id": "modular-ttt-2026",
+      "title": "Modular TTT: Rethinking Test-Time Training as Composable Modules",
+      "title_local": "模块化 TTT：把测试时训练重构为可组合模块",
+      "short_title": "Modular TTT",
+      "year": 2026,
+      "venue": "arXiv:2608.07110",
+      "status": "preprint",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights",
+        "evaluation-risk"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "C",
+      "elevator": "把内学习器拆成网络、损失、学习率、衰减和归一化原语，形成可组合框架并报告正负组件结果。",
+      "problem": "TTT 层的哪些组件真正决定效果，架构复杂度是否稳定转化为更强记忆？",
+      "mechanism": "以有向无环图组合内学习原语，生成因果 query-view 更新并系统消融不同结构。",
+      "mechanism_steps": [
+        "选择内学习原语",
+        "组合成因果更新图",
+        "端到端训练并测量吞吐",
+        "在精确召回和语言任务上比较"
+      ],
+      "evidence": [
+        "预印本系统报告浅层与深层内模型、权重衰减和归一化消融，并揭示 8K 精确召回仍弱的负结果。"
+      ],
+      "limitations": [
+        "发布距截止日仅三天，尚无同行评议或独立复现，实验未覆盖全部现代优化器。"
+      ],
+      "implications": [
+        "提供可组合内学习框架；其中深状态、门控与精确召回实验也构成组件级反证。"
+      ],
+      "paper_url": "https://arxiv.org/abs/2608.07110",
+      "tags": [
+        "组件消融",
+        "负结果",
+        "最新预印本"
+      ],
+      "source_note": "arXiv 一手记录，发布于 2026-08-07；按极新预印本保守标记。"
+    },
+    {
+      "id": "ttt-nearest-neighbors-2024",
+      "title": "Test-Time Training on Nearest Neighbors for Large Language Models",
+      "title_local": "在近邻数据上对大语言模型进行测试时训练",
+      "short_title": "TTT-NN",
+      "year": 2024,
+      "venue": "ICLR 2024",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "为每个查询检索训练语料近邻，在近邻上做语言建模梯度更新后复位；它不是把文档拼入提示的 RAG。",
+      "problem": "预训练模型能否在回答前用与当前输入局部相关的无标签语料临时改善建模？",
+      "mechanism": "从大规模索引按查询检索邻居，依距离顺序逐块执行下一词元训练，再在当前查询上评估并恢复原权重。",
+      "mechanism_steps": [
+        "检索查询的语义近邻",
+        "在邻近文本上做语言建模更新",
+        "用适应模型处理查询",
+        "恢复基础权重"
+      ],
+      "evidence": [
+        "正式论文在 The Pile 多个子域上以困惑度评估，并做近似重复和索引拆分检查。"
+      ],
+      "limitations": [
+        "需要巨型索引和检索集群，证据主要是困惑度；近邻重复会产生污染与记忆化风险。"
+      ],
+      "implications": [
+        "明确区分“检索后更新权重”和 RAG，也把局部学习重新引入基础模型测试时训练。"
+      ],
+      "paper_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/f02f1185b97518ab5bd7ebde466992d3-Abstract-Conference.html",
+      "code_url": "https://github.com/socialfoundations/tttlm",
+      "authors": [
+        "Moritz Hardt",
+        "Yu Sun"
+      ],
+      "tags": [
+        "近邻检索",
+        "语言建模",
+        "局部微调"
+      ],
+      "source_note": "ICLR 正式论文页与作者代码；全文核验机制、索引成本和重复分析。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文方法节",
+        "索引与运行成本说明",
+        "重复数据消融"
+      ]
+    },
+    {
+      "id": "sift-2025",
+      "title": "Efficiently Learning at Test-Time: Active Fine-Tuning of LLMs",
+      "title_local": "高效测试时学习：大语言模型主动微调",
+      "short_title": "SIFT",
+      "year": 2025,
+      "venue": "ICLR 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "用信息增益而非单纯相似度逐步选择测试时微调样本，并以边际收益决定停止。",
+      "problem": "近邻语料高度冗余且每次更新昂贵时，怎样把测试时训练预算花在最有信息的样本上？",
+      "mechanism": "从候选语料估计对当前查询的信息增益，主动选择非冗余样本，逐步微调并按预测边际收益停止。",
+      "mechanism_steps": [
+        "建立查询相关候选池",
+        "估计候选信息增益",
+        "选择样本并微调",
+        "边际收益不足时停止"
+      ],
+      "evidence": [
+        "OpenReview 正式论文在多种 LLM 与任务上比较语义近邻、随机选择和主动测试时微调。"
+      ],
+      "limitations": [
+        "仍依赖大型候选语料和近似信息增益；语言建模增益不保证任务准确率或安全性。"
+      ],
+      "implications": [
+        "把测试时数据选择与更新规则同等对待，并提供预算感知停止机制。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=NS1G1Uhny3",
+      "tags": [
+        "主动选择",
+        "信息增益",
+        "预算分配"
+      ],
+      "source_note": "OpenReview ICLR 2025 正式记录；核验摘要、接受状态和方法。"
+    },
+    {
+      "id": "few-shot-ttt-2025",
+      "title": "The Surprising Effectiveness of Test-Time Training for Few-Shot Learning",
+      "title_local": "测试时训练用于少样本学习的意外有效性",
+      "short_title": "少样本 TTT",
+      "year": 2025,
+      "venue": "ICML 2025, PMLR 267",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "从少量演示构造留一法和变换增强任务，为当前任务临时训练 LoRA 后再推理。",
+      "problem": "当演示太少而仅靠上下文学习不稳时，能否把演示转为任务专属训练数据？",
+      "mechanism": "对每个任务从演示构造留一预测与变换样本，优化低秩适配器，并用适应模型解答查询。",
+      "mechanism_steps": [
+        "读取少量任务演示",
+        "生成留一和变换训练样本",
+        "临时更新 LoRA",
+        "完成任务后复位"
+      ],
+      "evidence": [
+        "PMLR 正式论文在 ARC 与 BBH 等少样本任务上比较上下文学习、微调和测试时训练。"
+      ],
+      "limitations": [
+        "演示本身带标签，信息条件强于无标签 TTA；公开基准污染与每任务计算成本不可忽略。"
+      ],
+      "implications": [
+        "说明基础模型路线可用任务内演示学习，但不能与无监督分布偏移结果直接横比。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v267/akyurek25a.html",
+      "tags": [
+        "少样本",
+        "LoRA",
+        "任务演示"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、年份、摘要和页码。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文任务内数据构造",
+        "ARC/BBH 主实验",
+        "污染与成本限制"
+      ]
+    },
+    {
+      "id": "ttt-icl-theory-2025",
+      "title": "Test-Time Training Provably Improves Transformers as In-context Learners",
+      "title_local": "测试时训练可证明地改善 Transformer 上下文学习",
+      "short_title": "TTT 理论",
+      "year": 2025,
+      "venue": "ICML 2025, PMLR 267",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "evaluation-risk"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "在线性 Transformer 和单步更新设定中，刻画预训练—目标对齐何时使 TTT 降低上下文样本复杂度。",
+      "problem": "测试时梯度更新何时真能补充上下文学习，而不是破坏预训练表示？",
+      "mechanism": "分析一次梯度步对线性注意力表示的作用，并用 TabPFN 实验连接理论与上下文样本效率。",
+      "mechanism_steps": [
+        "假设预训练与目标方向的对齐结构",
+        "在上下文样本上执行一次更新",
+        "比较更新前后的风险和样本复杂度"
+      ],
+      "evidence": [
+        "PMLR 正式论文给出受控理论结果，并在表格基础模型上作实证检查。"
+      ],
+      "limitations": [
+        "证明限线性化、单步和受控回归，不能外推到开放式 RL 或任意大语言模型。"
+      ],
+      "implications": [
+        "为“反馈是否与任务对齐”提供形式化依据。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v267/gozeten25a.html",
+      "tags": [
+        "理论",
+        "上下文学习",
+        "样本复杂度"
+      ],
+      "source_note": "PMLR 正式会议页；核验摘要、理论范围和实证任务。"
+    },
+    {
+      "id": "tlm-2025",
+      "title": "Test-Time Learning for Large Language Models",
+      "title_local": "大语言模型的测试时学习",
+      "short_title": "TLM",
+      "year": 2025,
+      "venue": "ICML 2025, PMLR 267",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "按输入困惑度加权，在无标签目标流上持续更新 LoRA，使大语言模型适应新领域。",
+      "problem": "语言模型面对领域偏移时，怎样从原始目标文本选择有用更新并限制遗忘？",
+      "mechanism": "为测试文本计算困惑度，对高困惑样本赋更大更新权重，使用低秩参数跨样本持续学习。",
+      "mechanism_steps": [
+        "计算目标输入困惑度",
+        "按难度选择或加权样本",
+        "更新 LoRA 参数",
+        "用持续状态处理后续目标流"
+      ],
+      "evidence": [
+        "PMLR 正式论文在 AdaptEval 等领域适应任务上比较普通熵、全参数和 LoRA 测试时学习。"
+      ],
+      "limitations": [
+        "高困惑不等于高任务价值，普通熵目标可伤害 LLM；论文同时含域内离线阶段和在线持续协议，本卡以在线变体的 Level 2 编码；LoRA 只缓解而非消除错误累积与遗忘。"
+      ],
+      "implications": [
+        "把传统目标域 TTA 推进到生成式基础模型，并保留持续数据流语义。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v267/hu25z.html",
+      "tags": [
+        "大语言模型",
+        "困惑度",
+        "持续LoRA"
+      ],
+      "source_note": "PMLR 正式会议页；核验题名、作者、摘要和方法。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "PMLR 摘要",
+        "论文困惑度加权方法",
+        "AdaptEval 与遗忘消融"
+      ]
+    },
+    {
+      "id": "ttrl-2025",
+      "title": "TTRL: Test-Time Reinforcement Learning",
+      "title_local": "TTRL：测试时强化学习",
+      "short_title": "TTRL",
+      "year": 2025,
+      "venue": "NeurIPS 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "continual-stability",
+        "evaluation-risk"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "在无答案测试题上用多数票构造伪奖励并执行 GRPO，让推理模型直接在测试集上持续更新。",
+      "problem": "没有真实答案时，能否利用模型内部共识为测试时强化学习提供奖励？",
+      "mechanism": "每题大量采样，按多数答案形成伪标签，从样本中计算相对优势并用 GRPO 更新，状态跨测试题保留。",
+      "mechanism_steps": [
+        "对测试题采样多条推理",
+        "多数票产生伪奖励",
+        "计算组内相对优势",
+        "跨测试集执行强化更新"
+      ],
+      "evidence": [
+        "NeurIPS 正式论文在数学推理基准上评估无标签测试集强化学习，并与冻结采样和使用真值奖励比较。"
+      ],
+      "limitations": [
+        "属于传导式测试集适配；错误多数会自我强化，成本为大量长链采样和反向传播，且版本间摘要数字发生过变化。"
+      ],
+      "implications": [
+        "证明测试时学习可利用任务内共识，但也把评测泄漏、算力和安全放大变成核心问题。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/be690ea16f005c174f6c4102a5970e67-Abstract-Conference.html",
+      "code_url": "https://github.com/PRIME-RL/TTRL",
+      "doi": "10.52202/085713-4376",
+      "work_family_id": "ttrl-2504-16084",
+      "version_note": "arXiv:2504.16084 为前序版本；地图以 NeurIPS 2025 终稿为准，早期摘要数字不外推。",
+      "tags": [
+        "强化学习",
+        "多数票",
+        "传导式适配"
+      ],
+      "source_note": "NeurIPS 2025 正式终稿优先于早期 arXiv 摘要；版本数字冲突不在正文外推。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "NeurIPS 正式摘要",
+        "论文 GRPO 与伪奖励方法",
+        "训练成本和测试集协议"
+      ]
+    },
+    {
+      "id": "ttt-discover-2026",
+      "title": "Learning to Discover at Test Time",
+      "title_local": "学习在测试时发现",
+      "short_title": "TTT-Discover",
+      "year": 2026,
+      "venue": "ICML 2026 Spotlight",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "针对一个开放问题，用可执行连续奖励反复更新模型，目标是找到一个最佳科学或工程解。",
+      "problem": "当任务存在可靠验证器但没有训练集时，学习能否比同预算纯搜索更快集中到高价值解？",
+      "mechanism": "生成候选并执行验证器，把连续奖励写入问题专属强化更新，同时保留搜索档案。",
+      "mechanism_steps": [
+        "生成问题候选解",
+        "用程序或科学指标验证",
+        "基于连续奖励更新权重",
+        "迭代直到发现高分解"
+      ],
+      "evidence": [
+        "ICML 正式工作在数学、GPU 内核、启发式算法和单细胞去噪中比较固定模型搜索与测试时强化学习。"
+      ],
+      "limitations": [
+        "依赖密集可信验证器，每问题成本高；问题专属过拟合不能证明通用能力或安全提升。"
+      ],
+      "implications": [
+        "划清纯 test-time compute 与会把反馈写回权重的测试时发现。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=96zNuQrH9Y",
+      "project_url": "https://test-time-training.github.io/discover/",
+      "code_url": "https://github.com/test-time-training/discover",
+      "tags": [
+        "可验证奖励",
+        "开放问题",
+        "发现"
+      ],
+      "source_note": "ICML 2026 OpenReview 正式 Spotlight 记录、项目和代码；核验版本状态与机制。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "正式摘要",
+        "可验证发现算法",
+        "跨领域实验与成本说明"
+      ]
+    },
+    {
+      "id": "dynamic-cheatsheet-2026",
+      "title": "Dynamic Cheatsheet: Test-Time Learning with Adaptive Memory",
+      "title_local": "动态备忘录：使用自适应记忆的测试时学习",
+      "short_title": "Dynamic Cheatsheet",
+      "year": 2026,
+      "venue": "EACL 2026",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "冻结黑盒模型，把策略、代码和错误教训写入跨问题文本记忆，实现无需改权重的持续学习状态。",
+      "problem": "无法访问模型权重时，能否让系统从测试题序列中积累可复用经验？",
+      "mechanism": "每题后自我整理经验为备忘录，顺序版持续追加，检索版按新题取回并综合相关记忆。",
+      "mechanism_steps": [
+        "解答当前问题",
+        "总结策略与错误",
+        "写入或整理文本记忆",
+        "为后续问题检索使用"
+      ],
+      "evidence": [
+        "ACL 正式论文在数学和游戏任务中比较无记忆、顺序记忆和检索记忆，并报告大小模型差异。"
+      ],
+      "limitations": [
+        "效果对题序和相似度敏感，小模型可持平或下降；记忆需来源、过期、回滚和泄漏治理。"
+      ],
+      "implications": [
+        "展示外部记忆可作为可学习测试时状态的经验实例，测试时状态不只限于梯度权重。"
+      ],
+      "paper_url": "https://aclanthology.org/2026.eacl-long.333/",
+      "code_url": "https://github.com/suzgunmirac/dynamic-cheatsheet",
+      "doi": "10.18653/v1/2026.eacl-long.333",
+      "work_family_id": "dynamic-cheatsheet-2025-preprint",
+      "version_note": "2025 年预印本为前序版本；地图使用 EACL 2026 ACL Anthology 正式版本。",
+      "tags": [
+        "外部记忆",
+        "黑盒模型",
+        "跨问题学习"
+      ],
+      "source_note": "ACL Anthology 正式论文页与作者代码；核验题名、会议、摘要和记忆协议。"
+    },
+    {
+      "id": "hi-ttrl-2026",
+      "title": "Hi-TTRL: Regulating Consensus with Hints for Test-Time Reinforcement Learning",
+      "title_local": "Hi-TTRL：用提示调节测试时强化学习的共识",
+      "short_title": "Hi-TTRL",
+      "year": 2026,
+      "venue": "arXiv:2608.03545",
+      "status": "preprint",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "evaluation-risk"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "C",
+      "elevator": "针对多数票伪奖励的双重失效，用旧策略自生成的 MCMC 推理前缀把过低或过高的共识拉回可学习区间。",
+      "problem": "低共识时伪标签不可靠、高共识时优势信号消失，TTRL 如何保持稳定学习信号？",
+      "mechanism": "旧策略通过自适应 MCMC 采样推理前缀，按共识水平选择前缀并重采样，构造更可靠且非零优势的强化学习批次。",
+      "mechanism_steps": [
+        "估计当前题的回答共识",
+        "由旧策略采样并选择 MCMC 推理前缀",
+        "重新采样形成伪奖励",
+        "执行测试时强化更新"
+      ],
+      "evidence": [
+        "最新预印本以共识分层实验直接分析原 TTRL 的伪标签可靠性和梯度退化问题。"
+      ],
+      "limitations": [
+        "发布距截止日不足一周，尚无同行评议或独立复现；选择并暴露旧策略前缀会改变后续采样条件。"
+      ],
+      "implications": [
+        "代表截止日前 TTRL 路线对自身奖励退化的最新修正，也应以极低成熟度阅读。"
+      ],
+      "paper_url": "https://arxiv.org/abs/2608.03545v2",
+      "work_family_id": "hi-ttrl-2608-03545",
+      "version_note": "截止日最新为 2026-08-05 的 v2；地图不使用 2026-08-04 的 v1 机制描述。",
+      "tags": [
+        "共识",
+        "提示调节",
+        "最新预印本"
+      ],
+      "source_note": "arXiv 一手记录；v1 于 2026-08-04 发布，截止日采用 2026-08-05 的 v2，按极新预印本保守标记。"
+    },
+    {
+      "id": "lame-2022",
+      "title": "Parameter-Free Online Test-Time Adaptation",
+      "title_local": "无参数在线测试时适应",
+      "short_title": "LAME",
+      "year": 2022,
+      "venue": "CVPR 2022",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "state-alignment"
+      ],
+      "level": 1,
+      "tier": "background",
+      "evidence_level": "B",
+      "elevator": "只优化当前批输出而不改模型或持久状态，是测试时训练的排除边界和重要保守基线。",
+      "problem": "当梯度更新易崩塌且超参数无法选择时，能否只利用批内相似结构保守修正预测？",
+      "mechanism": "在冻结特征图上以拉普拉斯正则联合优化当前批标签分布，预测后不保留学习状态。",
+      "mechanism_steps": [
+        "冻结模型提取批特征",
+        "构建样本相似图",
+        "优化当前批输出分布",
+        "丢弃临时输出状态"
+      ],
+      "evidence": [
+        "CVF 正式论文跨协议重评多个 TTA，并展示熵式更新在类别先验变化下可发生灾难性失败。"
+      ],
+      "limitations": [
+        "按本研究合同不属于严格 TTT，因为模型、提示和持久记忆均不更新；依赖同批图结构。"
+      ],
+      "implications": [
+        "给出“先用无训练保守基线”的强理由，也防止把所有测试时优化都叫作训练。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/CVPR2022/html/Boudiaf_Parameter-Free_Online_Test-Time_Adaptation_CVPR_2022_paper.html",
+      "code_url": "https://github.com/fiveai/LAME",
+      "tags": [
+        "边界反例",
+        "输出优化",
+        "无参数"
+      ],
+      "source_note": "CVF 正式论文页与作者代码；全文核验机制、协议反证及无状态边界。"
+    },
+    {
+      "id": "ttab-2023",
+      "title": "On Pitfalls of Test-Time Adaptation",
+      "title_local": "测试时适应的陷阱",
+      "short_title": "TTAB",
+      "year": 2023,
+      "venue": "ICML 2023, PMLR 202",
+      "status": "peer-reviewed",
+      "source_type": "benchmark",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "prediction-feedback",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "以统一代码和多协议重评九类方法，证明无标签模型选择、基础模型与偏移类型足以翻转排名。",
+      "problem": "原论文各自选择模型、流顺序、复位和超参数时，TTA 结果能否公平比较和部署复现？",
+      "mechanism": "统一实现多种适应方法，在 episodic 与 online、合成与自然、平稳与非平稳偏移下系统网格评估。",
+      "mechanism_steps": [
+        "固定基础模型和数据协议",
+        "统一运行多类 TTA",
+        "比较有标签上界与无标签选择",
+        "分析方法—偏移交互"
+      ],
+      "evidence": [
+        "PMLR 正式论文报告没有单一方法始终最佳，并直接展示 label shift 与持续协议下多种方法劣于源模型。"
+      ],
+      "limitations": [
+        "统一基准仍不能覆盖所有真实流；为批处理公平所作实现修改不等于逐篇精确复现。"
+      ],
+      "implications": [
+        "要求每个效果主张绑定完整协议元组，而不是只绑定方法名。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v202/zhao23d.html",
+      "code_url": "https://github.com/LINs-lab/ttab",
+      "tags": [
+        "统一基准",
+        "模型选择",
+        "排名翻转"
+      ],
+      "source_note": "PMLR 正式论文与 TTAB 代码；全文核验表格、协议和结论。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D3",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "正文表 1 与协议定义",
+        "label shift 结果",
+        "持续适应和模型选择分析"
+      ]
+    },
+    {
+      "id": "tta-adversarial-risk-2023",
+      "title": "Uncovering Adversarial Risks of Test-Time Adaptation",
+      "title_local": "揭示测试时适应的对抗风险",
+      "short_title": "DIA 风险",
+      "year": 2023,
+      "venue": "ICML 2023, PMLR 202",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "证明共享批统计和持续权重会让少量恶意测试输入伤害同批或后续良性用户。",
+      "problem": "测试输入不再只被预测而会改变模型时，攻击者能否利用更新通道污染其他用户？",
+      "mechanism": "构造分布侵入式攻击输入，通过测试时损失和共享状态把恶意梯度传递到良性样本预测。",
+      "mechanism_steps": [
+        "观察目标适应机制",
+        "生成少量恶意测试输入",
+        "触发共享状态更新",
+        "测量良性输入受损"
+      ],
+      "evidence": [
+        "PMLR 正式论文对多种 TTA 和攻击目标作白盒压力测试，直接建立跨样本安全攻击面。"
+      ],
+      "limitations": [
+        "强白盒、良性样本可见性和批控制等假设可能夸大部署风险，需结合后续现实威胁模型解读。"
+      ],
+      "implications": [
+        "任何跨用户保留状态的 TTT 都需要隔离、回滚和输入来源治理。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v202/wu23h.html",
+      "code_url": "https://github.com/inspire-group/tta_risk",
+      "tags": [
+        "对抗投毒",
+        "共享状态",
+        "安全"
+      ],
+      "source_note": "PMLR 正式论文与作者代码；全文核验威胁模型、攻击设定和局限。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D3",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "论文威胁模型",
+        "DIA 方法",
+        "多方法攻击实验与限制"
+      ]
+    },
+    {
+      "id": "time-constrained-tta-2024",
+      "title": "Evaluation of Test-Time Adaptation Under Computational Time Constraints",
+      "title_local": "计算时间约束下的测试时适应评测",
+      "short_title": "恒速流评测",
+      "year": 2024,
+      "venue": "ICML 2024, PMLR 235",
+      "status": "peer-reviewed",
+      "source_type": "benchmark",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "让数据按固定速率到达，慢方法忙碌时只能用未适应模型处理新输入，从而改写离线准确率排名。",
+      "problem": "所有方法都看完并适应全部测试样本的传统协议，是否掩盖真实吞吐和错过截止时间的代价？",
+      "mechanism": "把源模型单次前向作为数据到达时钟，按每种方法实际计算速度模拟在线服务，并重算流上错误率。",
+      "mechanism_steps": [
+        "测量各方法相对前向速度",
+        "以恒定速率注入样本",
+        "忙碌期间用可用模型预测",
+        "比较现实流与原协议排名"
+      ],
+      "evidence": [
+        "PMLR 正式论文显示简单且快速的旧方法可在恒速流中超过更复杂的新方法。"
+      ],
+      "limitations": [
+        "单一硬件和到达模型不能代表全部系统；仍需报告显存、能耗和批等待。"
+      ],
+      "implications": [
+        "把吞吐、截止时间违约和未适应样本比例提升为一等评测指标。"
+      ],
+      "paper_url": "https://proceedings.mlr.press/v235/alfarra24a.html",
+      "tags": [
+        "在线延迟",
+        "吞吐",
+        "现实协议"
+      ],
+      "source_note": "PMLR 正式论文；全文核验恒速流协议、速度比和排名变化。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D3",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "论文现实协议定义",
+        "速度比表",
+        "ImageNet-C 排名比较"
+      ]
+    },
+    {
+      "id": "bag-of-tricks-2024",
+      "title": "Bag of Tricks for Fully Test-Time Adaptation",
+      "title_local": "完全测试时适应的组件化经验",
+      "short_title": "TTA 组件审计",
+      "year": 2024,
+      "venue": "WACV 2024",
+      "status": "peer-reviewed",
+      "source_type": "benchmark",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "prediction-feedback",
+        "state-alignment"
+      ],
+      "level": 2,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "把归一化、样本过滤、再平衡和校准等常见技巧拆开，揭示方法增益对协议组件的依赖。",
+      "problem": "新 TTA 方法的提升来自核心算法，还是来自批量、校准与筛选等未统一组件？",
+      "mechanism": "在统一代码中因子化多种工程技巧，跨批量、骨干和偏移进行组合消融。",
+      "mechanism_steps": [
+        "列举适应组件",
+        "固定基础实现",
+        "逐项和组合消融",
+        "分析跨批量稳定性"
+      ],
+      "evidence": [
+        "CVF 正式论文显示小批归一化和若干技巧会显著改变不同 TTA 的相对表现。"
+      ],
+      "limitations": [
+        "组件空间仍不完整，组合搜索本身可能形成新的选择偏差。"
+      ],
+      "implications": [
+        "要求报告完整实现配方，而不是只给算法缩写。"
+      ],
+      "paper_url": "https://openaccess.thecvf.com/content/WACV2024/html/Mounsaveng_Bag_of_Tricks_for_Fully_Test-Time_Adaptation_WACV_2024_paper.html",
+      "tags": [
+        "组件消融",
+        "小批量",
+        "复现"
+      ],
+      "source_note": "CVF 正式论文页；核验题名、摘要、正文消融和会议状态。"
+    },
+    {
+      "id": "agreement-line-2024",
+      "title": "Test-Time Adaptation Induces Stronger Accuracy and Agreement-on-the-Line",
+      "title_local": "测试时适应强化准确率与一致性线性关系",
+      "short_title": "Agreement-on-the-Line",
+      "year": 2024,
+      "venue": "NeurIPS 2024",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk"
+      ],
+      "level": 1,
+      "tier": "bridge",
+      "evidence_level": "B",
+      "elevator": "研究适应后模型间无标签一致性与分布外准确率的线性关系，为模型选择提供诊断线索。",
+      "problem": "没有目标标签时，能否从模型间预测一致性估计适应后准确率或选择模型？",
+      "mechanism": "跨模型和偏移比较分布内准确率、分布外准确率与成对预测一致性的经验线性关系。",
+      "mechanism_steps": [
+        "收集多个模型或适应版本",
+        "计算目标域预测一致性",
+        "拟合一致性—准确率关系",
+        "评估无标签选择潜力"
+      ],
+      "evidence": [
+        "NeurIPS 正式论文报告 TTA 后准确率与一致性线性趋势在多个设置中增强。"
+      ],
+      "limitations": [
+        "经验相关不保证每个新偏移可校准，模型集合和源准确率信息会影响估计。"
+      ],
+      "implications": [
+        "提供无标签监控方向，但不能替代真实失效报警或独立标签审计。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/d96fcc07d623a9eba68616629911143a-Abstract-Conference.html",
+      "doi": "10.52202/079017-3820",
+      "tags": [
+        "无标签评估",
+        "一致性",
+        "模型选择"
+      ],
+      "source_note": "NeurIPS 正式论文与全文；核验题名、年份、核心关系和边界。"
+    },
+    {
+      "id": "monitoring-risks-2025",
+      "title": "Monitoring Risks in Test-Time Adaptation",
+      "title_local": "监控测试时适应风险",
+      "short_title": "风险监控",
+      "year": 2025,
+      "venue": "NeurIPS 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "用置信序列持续监控部署风险，在适应性能超过预设阈值时给出时间一致的报警。",
+      "problem": "无标签适应可能暂时改善又突然崩塌，怎样在连续查看指标时控制误报并触发回滚？",
+      "mechanism": "为在线风险代理构造顺序有效的置信序列，持续比较安全阈值并在证据充分时报警。",
+      "mechanism_steps": [
+        "定义风险指标和阈值",
+        "随测试流更新置信序列",
+        "检验风险是否越界",
+        "报警并触发复位或人工检查"
+      ],
+      "evidence": [
+        "NeurIPS 正式论文在多种 TTA 与偏移轨迹上评估报警时机和统计覆盖。"
+      ],
+      "limitations": [
+        "代理风险与真实任务损失仍需校准；报警只能发现问题，不能自动修复原因。"
+      ],
+      "implications": [
+        "把“是否适应”从一次离线选择变成可审计的持续运行决策。"
+      ],
+      "paper_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/746960ad49ddb47248970a0e1404230c-Abstract-Conference.html",
+      "doi": "10.52202/085713-2705",
+      "tags": [
+        "置信序列",
+        "报警",
+        "回滚"
+      ],
+      "source_note": "NeurIPS 正式论文页；核验 DOI、摘要、监控方法和实验。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "官方摘要",
+        "置信序列方法",
+        "报警覆盖与崩塌实验"
+      ]
+    },
+    {
+      "id": "realistic-poisoning-2025",
+      "title": "On the Adversarial Risk of Test Time Adaptation: An Investigation into Realistic Test-Time Data Poisoning",
+      "title_local": "测试时适应的对抗风险：现实测试数据投毒研究",
+      "short_title": "RTTDP",
+      "year": 2025,
+      "venue": "ICLR 2025",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "逐项放松早期攻击的白盒、良性样本访问和预注入假设，既修正风险夸大也证明现实投毒仍有效。",
+      "problem": "DIA 与后续投毒在真实多用户在线流中是否仍成立，哪些攻击能力是必要的？",
+      "mechanism": "构造只见初始权重、不能读良性用户样本且与良性流在线混合的威胁模型，再设计匹配攻击与防御消融。",
+      "mechanism_steps": [
+        "审计旧攻击能力假设",
+        "定义现实灰盒在线流",
+        "生成受预算约束的投毒输入",
+        "比较攻击与多种防御"
+      ],
+      "evidence": [
+        "ICLR 正式论文直接重评旧白盒与预注入攻击，并在更现实协议下确认剩余风险。"
+      ],
+      "limitations": [
+        "任何现实协议仍只是部署近似；模型、用户流和输入约束变化会再次改写风险。"
+      ],
+      "implications": [
+        "安全结论必须绑定攻击者可见性、查询预算、注入顺序和良性样本访问。"
+      ],
+      "paper_url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/bb309cc1fbdb88ea755bd7cee4b310ec-Abstract-Conference.html",
+      "code_url": "https://github.com/Gorilla-Lab-SCUT/RTTDP",
+      "tags": [
+        "现实威胁模型",
+        "投毒",
+        "防御"
+      ],
+      "source_note": "ICLR 正式论文页与作者代码；全文核验威胁模型、对比和限制。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D3",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "论文旧假设审计",
+        "现实威胁模型",
+        "攻击与防御实验"
+      ]
+    },
+    {
+      "id": "ttrl-safety-2026",
+      "title": "Amplification Effects in Test-Time Reinforcement Learning: Safety and Reasoning Vulnerabilities",
+      "title_local": "测试时强化学习中的放大效应：安全与推理脆弱性",
+      "short_title": "TTRL 安全审计",
+      "year": 2026,
+      "venue": "AAAI 2026 TrustAgent Workshop Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "evaluation-risk",
+      "routes": [
+        "evaluation-risk",
+        "foundation-learning"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "C",
+      "elevator": "独立显示提示注入可被测试时强化更新放大，并伴随安全退化或推理能力税。",
+      "problem": "TTRL 把测试流反馈写回权重后，恶意提示和错误伪奖励是否会比冻结推理产生更持久伤害？",
+      "mechanism": "向测试时强化学习流注入设计提示，追踪更新前后攻击成功率、安全指标和独立推理任务表现。",
+      "mechanism_steps": [
+        "建立基线 TTRL 流",
+        "注入恶意或偏置提示",
+        "执行持续强化更新",
+        "复测安全与独立推理能力"
+      ],
+      "evidence": [
+        "经评审 workshop 论文提供针对 TTRL 的独立安全压力测试，并报告不同基础模型上的行为放大和推理税。"
+      ],
+      "limitations": [
+        "范围限特定模型、攻击与数学流，且只是 workshop 证据；不能外推为所有测试时 RL 必然不安全。"
+      ],
+      "implications": [
+        "基础模型 TTT 必须在目标分数之外复测独立安全、通用能力与恢复时间。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=VotU6hbnCg",
+      "work_family_id": "ttrl-safety-2603-15417",
+      "version_note": "AAAI 2026 TrustAgent Workshop Poster 是规范主记录；arXiv:2603.15417 为 2026-03-16 后续公开的同族版本。",
+      "tags": [
+        "安全放大",
+        "提示注入",
+        "推理税"
+      ],
+      "source_note": "OpenReview AAAI 2026 TrustAgent Workshop Poster 为主入口，官方议程与 arXiv 版本族交叉核验。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D3",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "论文威胁模型",
+        "安全放大实验",
+        "独立推理复测"
+      ]
+    },
+    {
+      "id": "miras-2026",
+      "title": "It's All Connected: A Journey Through Test-Time Memorization, Attentional Bias, Retention, and Online Optimization",
+      "title_local": "万法相连：测试时记忆、注意偏置、保留与在线优化之旅",
+      "short_title": "Miras",
+      "year": 2026,
+      "venue": "ICLR 2026 Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "把关联记忆架构、注意偏置内目标、保留门和在线优化器整理成四轴设计空间，并实例化 Moneta、Yaad 与 Memora。",
+      "problem": "现有线性 RNN、Transformer 与深测试时记忆模型的写入目标和遗忘规则彼此分散，能否用统一语法系统设计新的序列记忆层？",
+      "mechanism": "把序列层解释为在线学习键值映射的关联记忆；外循环选择记忆网络，内循环以注意偏置目标和学习算法写入，并由保留正则或门控平衡新旧关联。",
+      "mechanism_steps": [
+        "选择关联记忆架构",
+        "定义注意偏置内目标",
+        "配置保留门与在线优化器",
+        "逐词元更新记忆并读取输出"
+      ],
+      "evidence": [
+        "ICLR 正式摘要和全文在语言建模、常识推理与高召回任务中比较多种设计，并直接显示不同四轴组合各有强项。",
+        "作者给出 Moneta、Yaad 和 Memora 三个非二次内目标实例，其中部分实例在作者协议下超过 Transformer 与现代线性循环基线。",
+        "正式版也给出反证：复杂上下文召回表中 Transformer 平均为 53.55，最佳 Miras 实例 Yaad 为 42.73，显示固定大小循环记忆仍有明显精确召回瓶颈。"
+      ],
+      "limitations": [
+        "统一设计语法不等于任一实例在所有任务上占优；结论主要来自作者实验，尚缺同算力独立复现。",
+        "fast weights 通常在序列边界清空，主要证据是上下文记忆和序列建模，不能外推为跨任务持续技能学习。"
+      ],
+      "implications": [
+        "把 Titans、TTT 层和多类线性 RNN 放进可比较的内目标、遗忘和优化器坐标系，适合作为快速权重路线的分类枢纽。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=gZyEJ2kMow",
+      "pdf_url": "https://openreview.net/pdf?id=gZyEJ2kMow",
+      "project_url": "https://iclr.cc/virtual/2026/poster/10008141",
+      "authors": [
+        "Ali Behrouz",
+        "Meisam Razaviyayn",
+        "Peilin Zhong",
+        "Vahab Mirrokni"
+      ],
+      "tags": [
+        "关联记忆",
+        "注意偏置",
+        "保留门",
+        "在线优化"
+      ],
+      "source_note": "ICLR 2026 OpenReview 正式 Poster 记录为主入口，官方海报页交叉确认；arXiv:2504.13173 只有 2025-04-17 的 v1，且实验和局限少于正式版，不作为正式主入口。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "ICLR 2026 官方摘要",
+        "论文第 3 至第 5 节的统一框架与实例",
+        "语言建模、常识和召回实验"
+      ]
+    },
+    {
+      "id": "mesanet-2026",
+      "title": "MesaNet: Sequence Modeling by Locally Optimal Test-Time Training",
+      "title_local": "MesaNet：通过局部最优测试时训练进行序列建模",
+      "short_title": "MesaNet",
+      "year": 2026,
+      "venue": "ICLR 2026 Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "把每个时点的快速状态写入表述成岭回归，并用数值稳定、可分块并行的共轭梯度求解器逼近局部最优解。",
+      "problem": "常见线性循环层只对内回归目标做一次近似更新，能否用更多测试时计算换取更接近局部最优的序列状态？",
+      "mechanism": "键和值累积成因果岭回归问题；共轭梯度在每个位置近似求解最优记忆参数，块式算法并行训练，求解迭代数成为可调测试时计算预算。",
+      "mechanism_steps": [
+        "把历史键值写成因果岭回归",
+        "维护可分块并行的充分统计量",
+        "以共轭梯度近似局部最优状态",
+        "用求得的记忆参数处理当前查询"
+      ],
+      "evidence": [
+        "ICLR 正式论文在最高十亿参数规模上报告，相比既有循环模型获得更低语言模型困惑度和更高下游成绩，长上下文任务上的差异更明显。",
+        "论文直接展示增加共轭梯度迭代可提升求解精度，但相应增加推理 FLOPs，构成明确的质量与测试时计算权衡。"
+      ],
+      "limitations": [
+        "局部回归更优以额外推理 FLOPs、求解状态和动态延迟为代价，不能只用渐近线性复杂度判断系统效率。",
+        "对内岭回归目标的局部最优不保证下游语义目标全局最优，结果仍集中在作者选择的序列基准。"
+      ],
+      "implications": [
+        "说明 inference-time scaling 不只可以增加采样和搜索，也可以增加序列层内部优化迭代；后者会真实改变 fast-weight 状态。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=xa3OnTb6c3",
+      "pdf_url": "https://openreview.net/pdf?id=xa3OnTb6c3",
+      "authors": [
+        "Johannes von Oswald",
+        "Nino Scherrer",
+        "Seijin Kobayashi",
+        "Luca Versari",
+        "Songlin Yang",
+        "Maximilian Schlegel",
+        "Kaitlin Maile",
+        "Yanick Schimpf",
+        "Oliver Sieberling",
+        "Alexander Meulemans",
+        "Guillaume Lajoie",
+        "Rif A. Saurous",
+        "Charlotte Frenkel",
+        "Razvan Pascanu",
+        "Blaise Agüera y Arcas",
+        "João Sacramento"
+      ],
+      "tags": [
+        "岭回归",
+        "共轭梯度",
+        "局部最优",
+        "测试时计算"
+      ],
+      "source_note": "ICLR 2026 OpenReview 正式记录的 16 位作者为规范字段；arXiv:2506.05233 于 2025-06-05 首发、截止日最新 v2（2026-06-03）新增 Sarthak Mittal，并调整 Rif A. Saurous 与 Guillaume Lajoie 的次序。正式论文致谢说明新增贡献发生在投稿截止后，故不得把两份作者表静默合并。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q3"
+      },
+      "evidence_locations": [
+        "ICLR 2026 正式摘要",
+        "共轭梯度与块并行方法节",
+        "模型规模、长上下文与计算消融"
+      ]
+    },
+    {
+      "id": "tnt-2026",
+      "title": "TNT: Improving Chunkwise Training for Test-Time Memorization",
+      "title_local": "TNT：改进测试时记忆的分块训练",
+      "short_title": "TNT",
+      "year": 2026,
+      "venue": "ICLR 2026 Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "A",
+      "elevator": "先用全局大块和多个可复位局部记忆高吞吐预训练，再短暂微调到小块高分辨率更新，解耦训练吞吐和推理精度。",
+      "problem": "深测试时记忆模型的大块训练更快却损害细粒度记忆，小块训练更准却硬件利用率低，怎样避免固定块长的单一折中？",
+      "mechanism": "第一阶段由全局记忆处理长程信息，多个定期复位的局部记忆解除顺序依赖并扩大上下文并行；第二阶段只把局部模块适配到较小块长。",
+      "mechanism_steps": [
+        "以全局记忆处理大块长程上下文",
+        "并行运行并定期复位多个局部记忆",
+        "完成高吞吐第一阶段预训练",
+        "短暂微调局部记忆到小块推理配置"
+      ],
+      "evidence": [
+        "在 150M Titans 实例达到训练损失 3.20 的 time-to-quality 设置中，TNT 需 1.12 小时，Titans 块长 8 需 19.48 小时，对应 17.37 倍；该倍数不适用于全部架构。",
+        "150M、10B 词元质量表中，TNT 第二阶段平均困惑度 23.09，优于 Titans 的 25.07 和普通 Transformer 的 23.58，但仍差于 Gated Transformer 的 22.39。"
+      ],
+      "limitations": [
+        "方法验证集中于 150M Titans、TPUv5 和特定批量与上下文配置；TTT 只出现在对照中，不能写成已经在 Titans 与 TTT 两类载体上验证。",
+        "最快 Gated Transformer 在同一 time-to-quality 表中为 0.96 小时，仍快于 TNT 的 1.12 小时；TNT 优化块训练流程，并未证明有限 fast-state 已解决精确召回或遗忘。"
+      ],
+      "implications": [
+        "把硬件吞吐与高分辨率测试时写入拆成两阶段，补上 fast-weight 路线从算法到训练系统的桥梁。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=rajioNWfRs",
+      "pdf_url": "https://openreview.net/pdf?id=rajioNWfRs",
+      "authors": [
+        "Zeman Li",
+        "Ali Behrouz",
+        "Yuan Deng",
+        "Peilin Zhong",
+        "Praneeth Kacham",
+        "Mahdi Karami",
+        "Meisam Razaviyayn",
+        "Vahab Mirrokni"
+      ],
+      "tags": [
+        "分块训练",
+        "层级记忆",
+        "上下文并行",
+        "训练吞吐"
+      ],
+      "source_note": "ICLR 2026 OpenReview 正式 Poster 记录为主入口，官方海报页为 https://iclr.cc/virtual/2026/poster/10007137；arXiv:2511.07343 只有 2025-11-10 的 v1。17.37 倍是正式论文中特定 Titans 基线的作者结果，不是独立复现或相对最快 Transformer 的通用倍数。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "ICLR 2026 正式论文两阶段方法",
+        "time-to-quality 与 32K 速度表",
+        "150M 质量表和组件消融"
+      ]
+    },
+    {
+      "id": "ttt-ntp-2026",
+      "title": "Test-Time Training with Next-Token Prediction",
+      "title_local": "使用下一词元预测的测试时训练",
+      "short_title": "TTT-NTP",
+      "year": 2026,
+      "venue": "arXiv:2606.21803",
+      "status": "preprint",
+      "source_type": "paper",
+      "primary_route": "fast-weights",
+      "routes": [
+        "fast-weights",
+        "auxiliary-objectives"
+      ],
+      "level": 3,
+      "tier": "bridge",
+      "evidence_level": "C",
+      "elevator": "用下一位置上下文隐状态定义因果写入目标，并以带岭正则和键白化的闭式回归把信息写进预训练 LLM 的 MLP fast weights。",
+      "problem": "原位 TTT 已能复用发布检查点的 MLP 权重，但每次写入应存什么、怎样避免相关键方向互相干扰仍不清楚。",
+      "mechanism": "将当前键映射到下一位置上下文状态的线性投影目标；对提示内键值执行带岭正则的闭式回归，以 Gram 逆矩阵白化相关键，再把解写入 MLP down-projection。",
+      "mechanism_steps": [
+        "从相邻位置构造 NTP 对齐键值",
+        "计算键 Gram 矩阵与岭正则逆",
+        "闭式求解并写入 MLP fast weights",
+        "用更新模型处理后续长上下文"
+      ],
+      "evidence": [
+        "预印本在四个 0.6B 至 8B、覆盖三个模型家族的发布检查点上报告 RULER Full-13 一致增益，摘要给出约 +2.9 至 +4.1。",
+        "全文的特定一次性提示写入消融显示，去掉 Gram 白化的 Hebbian 外积把 Llama-3.1-8B 的 RULER 均值由 55.80 降至 12.61，而完整 ridge 方案为 59.70；该结论不能推广到所有 Hebbian 在线学习。"
+      ],
+      "limitations": [
+        "截至截止日只有 v1 预印本，无同行评议或独立复现；实验主要覆盖四个语言模型和长上下文基准。",
+        "发布检查点仍需约 0.1B 至 2B 词元持续训练以适配写入机制，不能描述成完全零训练插件；Mistral 通用能力聚合下降 0.96。",
+        "闭式写入只拟合最近 8192 个 prefill 词元，尚未验证更多注意力架构、训练混合、鲁棒性或高风险部署。"
+      ],
+      "implications": [
+        "提供“写入目标和键条件数决定快速记忆稳定性”的直接反证，也把 NTP 信号与现有检查点兼容路线连接起来。"
+      ],
+      "paper_url": "https://arxiv.org/abs/2606.21803",
+      "pdf_url": "https://arxiv.org/pdf/2606.21803",
+      "authors": [
+        "Xuan Ouyang",
+        "Zefan Cai",
+        "Junjie Hu"
+      ],
+      "tags": [
+        "下一词元预测",
+        "闭式回归",
+        "键白化",
+        "原位快速权重"
+      ],
+      "source_note": "arXiv v1 于 2026-06-19 提交，页面明确标为 Preprint；截止 2026-08-10 未核到正式会议记录。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P1",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "arXiv 摘要与提交历史",
+        "闭式 ridge 写入推导",
+        "RULER、LongBench-v2 与写入消融表"
+      ]
+    },
+    {
+      "id": "thetaevolve-2026",
+      "title": "ThetaEvolve: Test-time Learning on Open Problems",
+      "title_local": "ThetaEvolve：开放问题上的测试时学习",
+      "short_title": "ThetaEvolve",
+      "year": 2026,
+      "venue": "ICML 2026 Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning"
+      ],
+      "level": 3,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "在开放优化问题上并列纯上下文程序演化与测试时强化学习，把可执行奖励写回权重并检查学习检查点能否迁移到未见任务。",
+      "problem": "AlphaEvolve 类系统只能让冻结模型搜索程序，能否让较小开源模型把验证过的演化策略内化，并在后续开放问题上复用？",
+      "mechanism": "单个 LLM 批量生成程序，程序数据库保留优良候选，验证器给出连续奖励；停滞惩罚与可选奖励塑形稳定探索，RL 变体持续更新模型权重。",
+      "mechanism_steps": [
+        "从程序数据库选择父代和上下文",
+        "批量生成并执行候选程序",
+        "按验证奖励、停滞惩罚和塑形筛选",
+        "选择纯上下文演化或测试时 RL 更新"
+      ],
+      "evidence": [
+        "Microsoft Research 正式页面在两个模型、四个开放任务上报告测试时 RL 一致超过 inference-only 基线。",
+        "作者进一步复测 RL 检查点，报告其在训练目标和未见任务上更快进展及更高最终表现，为权重学习区别于纯搜索提供直接证据。"
+      ],
+      "limitations": [
+        "只有四个开放任务和两个模型，最佳程序受验证器、程序数据库、运行预算与随机种子影响，尚不足以证明广泛自演化。",
+        "可执行奖励只覆盖可测目标；奖励塑形和问题专属过拟合可能牺牲未测性质，完整运行成本与安全复测仍需单列。",
+        "作者实现约需 8 张 80GB A100，且必须人工提供初始程序、任务元信息与可靠执行器，不能只按解码 token 统计成本。"
+      ],
+      "implications": [
+        "以同一框架直接比较冻结搜索与会更新权重的测试时学习，并提供有限但重要的跨任务检查点迁移证据。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=XHP568OuIl",
+      "pdf_url": "https://openreview.net/pdf?id=XHP568OuIl",
+      "project_url": "https://www.microsoft.com/en-us/research/publication/thetaevolve-test-time-learning-on-open-problems/",
+      "code_url": "https://github.com/ypwang61/ThetaEvolve",
+      "authors": [
+        "Yiping Wang",
+        "Shao-Rong Su",
+        "Zhiyuan Zeng",
+        "Eva Xu",
+        "Liliang Ren",
+        "Xinyu Yang",
+        "Zeyi Huang",
+        "Xuehai He",
+        "Luyao Ma",
+        "Baolin Peng",
+        "Hao Cheng",
+        "Pengcheng He",
+        "Weizhu Chen",
+        "Shuohang Wang",
+        "Simon Shaolei Du",
+        "Yelong Shen"
+      ],
+      "tags": [
+        "开放问题",
+        "程序演化",
+        "可验证奖励",
+        "测试时强化学习"
+      ],
+      "source_note": "ICML 2026 OpenReview 正式 Poster 记录为主入口，Microsoft Research 官方页与 ICML 目录交叉确认；arXiv:2511.23473 于 2025-11-28 首发，是同一版本族。作者第七名在论文、arXiv 与代码中写作 Zeyi Huang，Microsoft 页面误作 Zeying Huang，本记录保留论文拼写并显式留痕。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "Microsoft Research 正式摘要",
+        "程序数据库与测试时 RL 算法",
+        "四任务对照和未见任务检查点复测"
+      ]
+    },
+    {
+      "id": "ace-2026",
+      "title": "Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models",
+      "title_local": "智能体上下文工程：为自改进语言模型演化上下文",
+      "short_title": "ACE",
+      "year": 2026,
+      "venue": "ICLR 2026 Poster",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "prompt-generative",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "用 Generator、Reflector 和 Curator 把成功、失败及执行反馈增量写入结构化 playbook，使冻结模型的系统提示或在线记忆持续演化。",
+      "problem": "反复整体重写提示或记忆会产生简短偏置和上下文坍塌，怎样在不改基础模型权重时保留、修订并组织跨交互经验？",
+      "mechanism": "Generator 产生任务轨迹，Reflector 比较成功和失败并抽取经验，Curator 以增量条目更新结构化 playbook；在线模式把该 playbook 作为跨请求 agent memory 保留。",
+      "mechanism_steps": [
+        "运行当前上下文并收集轨迹",
+        "对比成功与失败生成反思",
+        "增量新增、修订或去重 playbook 条目",
+        "在后续请求中复用演化上下文"
+      ],
+      "evidence": [
+        "ICLR 官方摘要报告在智能体任务上平均提高 10.6%，在金融领域任务上提高 8.6%，并降低适配延迟和 rollout 成本。",
+        "全文直接展示整体重写可因简短偏置丢失既有经验并造成上下文坍塌，增量策展比整段重写更能保留细节。"
+      ],
+      "limitations": [
+        "论文同时包含离线系统提示优化和在线 agent memory；只有后者属于跨测试交互学习，地图卡片不得把全部实验都表述成在线 TTT。",
+        "Reflector 的错误、恶意反馈和陈旧规则会持久污染 playbook；增量结构缓解但不能消除膨胀、冲突、泄漏、回滚和访问控制问题。"
+      ],
+      "implications": [
+        "确立权重之外的持久上下文也是可学习测试时状态，并把上下文坍塌变成可直接审计的持续学习失效模式。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=9EPY8DDQYv",
+      "pdf_url": "https://openreview.net/pdf?id=9EPY8DDQYv",
+      "project_url": "https://ace-agent.github.io/",
+      "code_url": "https://github.com/ace-agent/ace",
+      "authors": [
+        "Qizheng Zhang",
+        "Changran Hu",
+        "Shubhangi Upasani",
+        "Boyuan Ma",
+        "Fenglu Hong",
+        "Vamsidhar Kamanuru",
+        "Jay Rainton",
+        "Chen Wu",
+        "Mengmeng Ji",
+        "Hanchen Li",
+        "Urmish Thakker",
+        "James Y. Zou",
+        "Kunle Olukotun"
+      ],
+      "tags": [
+        "持久上下文",
+        "增量策展",
+        "智能体记忆",
+        "上下文坍塌"
+      ],
+      "source_note": "ICLR 2026 OpenReview 正式 Poster 记录为主入口，官方海报页交叉确认；arXiv:2510.04618 于 2025-10-06 首发，截止日最新为 v3（2026-03-29）。同题研讨会记录不得重复计数。本卡以在线 agent-memory 模式定级为 Level 2，并把离线提示优化视为同论文边界。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "ICLR 2026 官方摘要",
+        "Generator-Reflector-Curator 算法",
+        "在线记忆实验与上下文坍塌消融"
+      ]
+    },
+    {
+      "id": "memopilot-2026",
+      "title": "From Player to Master: Enhancing Test-Time Learning of LLM Agents via Reinforcement Learning over Memory",
+      "title_local": "从玩家到高手：通过记忆强化学习增强大语言模型智能体的测试时学习",
+      "short_title": "MemoPilot",
+      "year": 2026,
+      "venue": "ICML 2026, PMLR 306",
+      "status": "peer-reviewed",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "continual-stability"
+      ],
+      "level": 2,
+      "tier": "core",
+      "evidence_level": "A",
+      "elevator": "先以多轮 GRPO 训练记忆 copilot；部署时冻结 player 与 copilot 权重，只让其跨交互生成并保留新的文本记忆。",
+      "problem": "手写提示驱动的记忆摘要难以把早期经验与数轮后的任务收益对齐，能否学习一个以长期表现为目标的外部记忆更新器？",
+      "mechanism": "训练阶段，记忆模型把最新轨迹与旧记忆映射成新记忆，多轮 GRPO 用下一局结果和轮级相对优势分配信用；部署阶段 player 与更新器权重均冻结，只递归生成和保留文本记忆。",
+      "mechanism_steps": [
+        "以多轮轨迹和后续奖励预训练记忆 copilot",
+        "部署时冻结 player 与 copilot 权重",
+        "把当前轨迹和旧记忆生成新策略记忆",
+        "跨局保留文本记忆并用于下一次决策"
+      ],
+      "evidence": [
+        "ICML 正式 OpenReview 在多轮石头剪刀布和限注德州扑克上报告 MemoPilot 超过无记忆、完整历史和多种提示记忆基线。",
+        "正式摘要报告其 Elo 在限注德州扑克和石头剪刀布分别为 1762 与 1590，并展示训练于 Qwen2.5 player 的记忆更新器可零样本用于更强冻结 player。",
+        "论文另在 StreamBench 的 32 个保留 episode 上报告 CoSQL 与 DS-1000 的 pass@4 高于无记忆基线，但该补充样本仍小。"
+      ],
+      "limitations": [
+        "主要受控证据来自两类规则明确的对抗游戏，额外 StreamBench 只有 32 个保留 episode，不能直接外推到开放式工具智能体或长期用户记忆。",
+        "完整历史基线会因噪声受损；对手每两局切换时表现下降，说明稳定记忆与快速遗忘存在直接冲突。",
+        "部署阶段只更新文本记忆，但得到该更新器仍需带下游奖励的多轮 GRPO rollout；它是参数冻结的测试时学习，不是全流程训练免费。"
+      ],
+      "implications": [
+        "把测试时学习对象从基础模型权重转为可训练的记忆更新策略，并提供跨冻结 player 复用的受控证据。"
+      ],
+      "paper_url": "https://openreview.net/forum?id=gNWNtstp3r",
+      "pdf_url": "https://openreview.net/pdf?id=gNWNtstp3r",
+      "code_url": "https://github.com/walkeralan123/MemoPilot",
+      "authors": [
+        "Yishuo Cai",
+        "Xingyu Guo",
+        "Xuancheng Huang",
+        "Jinhua Du",
+        "Can Huang",
+        "Wenxuan Huang",
+        "Wenhan Ma",
+        "Yuyang Hu",
+        "Aohan Zeng",
+        "Jie Tang",
+        "Xu Sun"
+      ],
+      "tags": [
+        "外部记忆",
+        "多轮 GRPO",
+        "冻结智能体",
+        "跨交互学习"
+      ],
+      "source_note": "ICML 2026 OpenReview 正式记录标注 regular，论文 PDF 标注 PMLR 306；arXiv:2606.08656 于 2026-06-07 首发并明确写 Accepted by ICML 2026，属于同一版本族。作者仓库截至核验时内容很少，不能据此升级可复现性。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P2",
+        "Q": "Q2"
+      },
+      "evidence_locations": [
+        "ICML 2026 OpenReview 摘要",
+        "多轮记忆 MDP 与 GRPO 方法",
+        "两类游戏主表、Elo 与迁移实验"
+      ]
+    },
+    {
+      "id": "s-ttt-2026",
+      "title": "Self-Guided Test-Time Training for Long-Context LLMs",
+      "title_local": "面向长上下文大语言模型的自引导测试时训练",
+      "short_title": "S-TTT",
+      "year": 2026,
+      "venue": "arXiv:2607.09415",
+      "status": "preprint",
+      "source_type": "paper",
+      "primary_route": "foundation-learning",
+      "routes": [
+        "foundation-learning",
+        "auxiliary-objectives"
+      ],
+      "level": 0,
+      "tier": "bridge",
+      "evidence_level": "C",
+      "elevator": "先让模型按当前查询从长上下文选择证据跨度，只在所选文本上做语言建模更新，再用完整上下文回答并按实例复位。",
+      "problem": "对完整长上下文训练成本过高，而随机抽取大多无关的跨度又会产生噪声，怎样让查询决定哪些测试词元值得写入权重？",
+      "mechanism": "模型在适配前识别与问题相关的证据 span，以标准语言建模损失只更新这些 span；适应后的模型回到原完整上下文进行问答。",
+      "mechanism_steps": [
+        "读取问题和长上下文",
+        "由模型选择查询相关证据跨度",
+        "仅在所选跨度上执行语言建模更新",
+        "以完整上下文回答并按实例复位"
+      ],
+      "evidence": [
+        "预印本预实验直接显示 LongBench-v2 的对应设置中随机跨度 TTT 低于基础模型，而 oracle span 明显改善；主实验的部分长度桶中随机跨度也可小幅改善，因此反证是条件性的。",
+        "作者在 LongBench-v2 与 LongBench-Pro、两个模型上报告 S-TTT 均有提升，最高约 15% 相对增益。"
+      ],
+      "limitations": [
+        "截至截止日只有 2026-07-10 的 v1 预印本，无同行评议或独立复现，证据仅覆盖两个模型和两个长上下文问答基准。",
+        "逐字证据片段在 LongBench-Pro 上的生成失败率较高，Qwen3 与 Llama-3.1 分别为 21.5% 和 39.9%；失败后回退随机跨度会重新引入噪声。",
+        "选择器由模型自身产生，可能把已有注意偏差写回权重；每查询梯度更新增加延迟，错误跨度会形成自确认监督。"
+      ],
+      "implications": [
+        "把训练数据选择提升为基础模型 TTT 的核心变量，并提供随机测试文本训练可伤害基线的直接反证。"
+      ],
+      "paper_url": "https://arxiv.org/abs/2607.09415",
+      "pdf_url": "https://arxiv.org/pdf/2607.09415",
+      "authors": [
+        "Xinyu Zhu",
+        "Zhe Xu",
+        "Xiaohan Wei",
+        "Yunchen Pu",
+        "Fei Tian",
+        "Chonglin Sun",
+        "Kaushik Rangadurai",
+        "Hua Zhi",
+        "Frank Shyu",
+        "Sandeep Pandey",
+        "Luke Simon",
+        "Yu Meng",
+        "Xi Liu"
+      ],
+      "tags": [
+        "长上下文",
+        "证据跨度",
+        "语言建模适配",
+        "数据选择"
+      ],
+      "source_note": "arXiv v1 于 2026-07-10 提交；截至 2026-08-10 未核到正式会议记录。按当前论文的逐查询复位协议定为 Level 0。",
+      "source_tier": "T1",
+      "verification_state": "full-text-checked",
+      "evidence_vector": {
+        "V": "V3",
+        "D": "D2",
+        "P": "P1",
+        "Q": "Q1"
+      },
+      "evidence_locations": [
+        "arXiv 摘要与提交历史",
+        "随机、oracle 与自选跨度预实验",
+        "LongBench-v2 和 LongBench-Pro 主实验"
+      ]
+    }
+  ]
+}
